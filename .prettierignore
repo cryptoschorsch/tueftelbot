@@ -1,0 +1,8 @@
+dist
+coverage
+playwright-report
+test-results
+screenshots
+node_modules
+package-lock.json
+docs/umsetzungsplan.html
