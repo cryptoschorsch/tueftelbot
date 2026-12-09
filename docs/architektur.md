@@ -1,7 +1,6 @@
 # Architektur
 
-Status: **Entwurf zur Freigabe** (Etappe 0), nach Review durch Fable 5.2 überarbeitet.
-Umgesetzt wird nach Freigabe in Etappe 1.
+Status: **freigegeben am 9.12.2026** (nach Review durch Fable 5.2). Umsetzung ab Etappe 1.
 
 ## Grundsatz
 
@@ -39,12 +38,12 @@ dürfen `core` und `content` nutzen.
     mehrere Möhren brauchen (`hunger`).
   - Leuchten (Welt 3) zündet alle Laternen nebenan an.
   - Der Level-Prüfer warnt, wenn ein Level auf die Reihenfolge angewiesen ist.
-- **Eine Aktion ohne Wirkung stoppt** (Vorschlag, siehe Fragen unten): „Hier ist keine durstige
+- **Eine Aktion ohne Wirkung stoppt**: „Hier ist keine durstige
   Blume.“ So leuchtet genau die Karte rot, an der es hakt.
 - **Hüpf-Pfeile** springen genau zwei Felder in ihre Richtung. Das übersprungene Feld darf alles
   sein (Hecke, Stein, Wasser, Objekt), muss aber im Raster liegen. Das Landefeld muss befahrbar
   sein. Ein misslungener Sprung meldet denselben Grund wie eine Bewegung aufs Landefeld.
-- **Wann ist ein Level geschafft?** Es gibt zwei Sorten Ziele (Vorschlag, siehe Fragen unten):
+- **Wann ist ein Level geschafft?** Es gibt zwei Sorten Ziele:
   - _Sofort-Ziele_ (alle Blumen gegossen, alle Hasen satt, alle Laternen an) bleiben erfüllt,
     wenn sie einmal erfüllt sind. Sind alle Ziele Sofort-Ziele, ist das Level geschafft, sobald
     sie erfüllt sind; übrige Karten werden nicht mehr ausgeführt.
