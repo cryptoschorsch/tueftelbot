@@ -9,8 +9,7 @@ test.describe('Startseite', () => {
     await page.screenshot({ path: `screenshots/${info.project.name}-start.png` });
 
     await los.click();
-    await expect(page.getByText('Hallo! Gleich geht es los.')).toBeVisible();
-    await page.screenshot({ path: `screenshots/${info.project.name}-start-begruesst.png` });
+    await expect(page.getByRole('heading', { name: 'Wiesengarten' })).toBeVisible();
   });
 
   test('jeder Knopf ist mindestens 64 × 64 Pixel groß', async ({ page }) => {

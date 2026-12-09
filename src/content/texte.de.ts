@@ -10,7 +10,6 @@ export const TEXTE = {
     titel: 'Tüftelbot',
     unterzeile: 'Bau und programmier deinen Roboter.',
     los: 'Los geht’s',
-    hallo: 'Hallo! Gleich geht es los.',
   },
   allgemein: {
     zurueck: 'Zurück',
@@ -21,6 +20,8 @@ export const TEXTE = {
   auswahl: {
     frage: 'Wohin fährt dein Roboter?',
     gesperrt: 'Erst das Level davor schaffen.',
+    level: 'Level',
+    zu: 'noch zu',
   },
   level: {
     los: 'Los',
@@ -29,6 +30,8 @@ export const TEXTE = {
     langsam: 'Langsam',
     schnell: 'Schnell',
     karten: 'Karten',
+    spielfeld: 'Spielfeld',
+    tempo: 'Tempo',
     programm: 'Dein Programm',
     leer: 'Leg zuerst Karten in dein Programm.',
     voll: 'Die Leiste ist voll.',
