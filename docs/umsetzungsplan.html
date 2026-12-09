@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tüftelbot – Umsetzungsplan für ein Programmier- und Robotik-Lernspiel</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/bricolage-grotesque@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/andika@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/andika@5/700.css">
+<style>
+:root{
+  --bg:#EEF5EA; --paper:#FFFFFF; --ink:#2B2D42; --muted:#5A6078; --line:#D2E2CB;
+  --moos:#3E7D5A; --wiese:#8CCB6E; --zauber:#6A4FD0; --zauber-hell:#EFEAFF;
+  --sonne:#FFCB47; --sonne-hell:#FFF4D1; --bluete:#FF86B0; --tau:#7CCBEA; --nacht:#24304F;
+  --k-move:#9AD7F5; --k-act:#FFD866; --k-loop:#8EDB8A; --k-if:#FFB3CD; --k-spell:#C9B6F7;
+  --display:'Bricolage Grotesque Variable','Bricolage Grotesque',ui-rounded,system-ui,sans-serif;
+  --text:'Andika',ui-rounded,'Segoe UI',system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 var(--text);-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid var(--zauber);outline-offset:2px;border-radius:6px}
+a{color:var(--zauber);text-underline-offset:3px}
+code{font:0.88em var(--mono);background:#fff;padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+
+/* Seitenaufbau */
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:56px;max-width:1340px;margin:0 auto;padding:0 32px 96px}
+.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:36px 0 24px}
+.toc .brand{display:flex;align-items:center;gap:8px;font:800 21px/1 var(--display);margin:0 8px 18px;color:var(--ink);text-decoration:none}
+.toc .brand svg{width:34px;height:38px}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a.lnk{display:block;padding:5px 10px;border-radius:9px;color:var(--muted);text-decoration:none;font-size:15px;line-height:1.35}
+.toc a.lnk:hover{color:var(--ink);background:rgba(255,255,255,.7)}
+.toc a.lnk.active{color:var(--ink);background:#fff;box-shadow:inset 3px 0 0 var(--zauber)}
+main{min-width:0}
+section{padding:80px 0 0;scroll-margin-top:8px}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.08;margin:0 0 .5em;letter-spacing:-.012em;color:var(--ink)}
+h2{font-size:clamp(2rem,3.6vw,2.85rem);font-weight:800;max-width:22ch}
+h3{font-size:1.42rem;font-weight:700;margin-top:2.1em}
+h4{font-size:1.06rem;font-weight:700;margin:1.4em 0 .5em}
+p,ul,ol.txt{max-width:70ch}
+ul,ol.txt{padding-left:1.25em}
+li{margin:.3em 0}
+.lead{font-size:1.17rem;color:#363a52}
+.muted{color:var(--muted)}
+.small{font-size:15px}
+
+/* Kopfbereich */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center;padding:52px 0 8px}
+.hero h1{font-size:clamp(3.8rem,9.2vw,7.6rem);font-weight:800;letter-spacing:-.04em;line-height:.88;margin:0}
+.hero .sub{font:600 clamp(1.25rem,2.1vw,1.62rem)/1.22 var(--display);margin:.55em 0 .7em;max-width:27ch}
+.hero-art svg{width:100%;height:auto;display:block}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:5px 18px;margin:22px 0 0;font-size:15.5px;max-width:62ch}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;font-weight:700}
+
+/* Hinweise, Tabellen */
+.note{background:var(--sonne-hell);border-left:6px solid var(--sonne);padding:14px 18px;border-radius:0 14px 14px 0;max-width:74ch;margin:20px 0}
+.note p{margin:.3em 0}
+.tbl-wrap{overflow-x:auto;margin:18px 0 8px;border-radius:16px;border:1.5px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:15.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font:700 15px/1.3 var(--display);background:#F6FAF3}
+tr:last-child td{border-bottom:0}
+td.k{white-space:nowrap;font-weight:700}
+
+/* Galerie */
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px;margin:16px 0}
+.gallery.wide{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.gallery.three{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+figure{margin:0}
+.plate{background:#fff;border-radius:18px;border:1.5px solid var(--line);padding:12px;display:flex;align-items:center;justify-content:center;min-height:150px}
+.plate svg{width:100%;height:auto;max-height:200px;display:block}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.tiles .plate{min-height:0;padding:10px}
+.plate.dark{background:var(--nacht);border-color:var(--nacht)}
+figcaption{font-size:14.5px;line-height:1.45;color:var(--muted);margin-top:8px}
+figcaption b{color:var(--ink);font-family:var(--display);font-size:15.5px;display:block}
+.pick{outline:3px solid var(--zauber);outline-offset:3px}
+.badge{display:inline-block;font:700 12.5px/1 var(--display);padding:4px 8px;border-radius:999px;background:var(--zauber);color:#fff;vertical-align:2px;margin-left:6px}
+.swatches{display:flex;gap:6px;margin-top:8px}
+.swatches i{width:22px;height:22px;border-radius:7px;border:2px solid var(--ink);display:block}
+.mock{background:#fff;border-radius:20px;border:1.5px solid var(--line);padding:14px;margin:16px 0}
+.mock svg{width:100%;height:auto;display:block}
+
+/* Werkstatt + Spielfeld (interaktiv) */
+.lab{background:var(--paper);border:3px solid var(--ink);border-radius:30px;padding:20px;display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr);gap:22px;box-shadow:9px 9px 0 var(--ink);margin:26px 0 14px}
+.lab h3{margin:0 0 6px;font-size:1.3rem}
+.lab h4{margin:12px 0 6px;font-size:.98rem}
+.werkstatt{background:#F3EEFF;border-radius:20px;padding:14px}
+.robot-stage{height:206px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse 60% 14% at 50% 92%,rgba(43,45,66,.14),transparent 70%)}
+.robot-stage svg{height:200px;width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{width:66px;min-height:66px;border:2.5px solid var(--ink);border-radius:15px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 11.5px/1.1 var(--text);padding:5px 3px;cursor:pointer;color:var(--ink);text-align:center}
+.chip svg{width:44px;height:32px;display:block}
+.chip[aria-pressed="true"]{background:var(--sonne);box-shadow:0 3px 0 var(--ink);transform:translateY(-2px)}
+.chip.col{width:48px;min-height:48px;border-radius:50%;padding:0}
+.chip.col span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.spielfeld{min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tab{border:2.5px solid var(--ink);background:#fff;border-radius:999px;padding:8px 14px;font:700 14.5px/1 var(--display);cursor:pointer;color:var(--ink);min-height:44px}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.task{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+.task p{margin:0;font-size:1.18rem;font-weight:700}
+.speak{flex:none;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);background:var(--tau);display:grid;place-items:center;cursor:pointer;padding:0}
+.speak svg{width:24px;height:24px}
+.needs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;font-size:14.5px}
+.need{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;border:2px solid var(--ink);background:#fff;cursor:pointer;font:600 14px/1.2 var(--text);color:var(--ink)}
+.need.ok{background:#DDF3D3;cursor:default}
+.need.miss{background:#FFE2EA}
+.grid-wrap{position:relative;border:3px solid var(--ink);border-radius:18px;overflow:hidden;background:#A9DC8F;max-width:560px}
+.grid{display:grid;width:100%}
+.grid svg{display:block;width:100%;height:auto}
+.bot{position:absolute;left:0;top:0;transition:transform .38s cubic-bezier(.34,1.45,.55,1);pointer-events:none}
+.bot.instant{transition:none}
+.bot svg{width:100%;height:100%;display:block}
+.bot .carry{position:absolute;left:58%;top:-6%;width:38%}
+.bot.shake{animation:shake .4s}
+@keyframes shake{20%{margin-left:-5px}40%{margin-left:5px}60%{margin-left:-3px}80%{margin-left:3px}}
+.spark{position:absolute;width:14px;height:14px;pointer-events:none;animation:fly 1.2s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+.msg{min-height:52px;display:flex;align-items:center;gap:10px;margin:10px 0 4px;font-weight:700;font-size:1.05rem;max-width:560px}
+.msg:empty{visibility:hidden}
+.msg.bad{color:#B3263E}
+.msg.good{color:var(--moos)}
+.program{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;background:#F2F8EF;padding:8px;border-radius:16px;border:2.5px dashed #9FBF95;max-width:640px}
+.slot{aspect-ratio:1;border-radius:12px;border:2px dashed #BBD3B2;display:grid;place-items:center;min-width:0}
+.palette{display:flex;flex-wrap:wrap;gap:8px}
+.card{width:66px;height:66px;border:2.5px solid var(--ink);border-radius:15px;background:var(--c,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:2px;color:var(--ink);font:600 10.5px/1 var(--text);transition:transform .15s}
+.card svg{width:34px;height:34px;display:block}
+.slot .card{width:100%;height:100%;border-radius:11px}
+.slot .card span{display:none}
+.card.move{--c:var(--k-move)} .card.act{--c:var(--k-act);border-radius:7px}
+.card.active{transform:translateY(-5px);box-shadow:0 0 0 4px var(--zauber)}
+.card.err{box-shadow:0 0 0 4px #E5484D}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:52px;padding:0 16px;border:2.5px solid var(--ink);border-radius:15px;font:700 15.5px/1 var(--display);background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.btn svg{width:20px;height:20px}
+.btn.go{background:#7DD07A;padding:0 22px;font-size:17px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn[aria-pressed="true"]{background:var(--sonne)}
+.lab-tip{font-size:14.5px;color:var(--muted);margin:6px 0 0}
+
+/* Ablauf-Diagramm, Karten-Studie */
+.diagram{margin:18px 0;max-width:760px}
+.diagram svg{width:100%;height:auto;display:block}
+.cardrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:16px 0}
+.bigcard{width:96px;height:96px;border:3px solid var(--ink);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:700 13px/1 var(--text);position:relative;background:var(--c)}
+.bigcard svg{width:46px;height:46px}
+.bigcard .mark{position:absolute;top:6px;right:6px;width:14px;height:14px}
+.bigcard.act{border-radius:9px}
+.container{border:3px solid var(--ink);border-radius:18px;background:var(--c);padding:8px 10px 10px;display:inline-flex;flex-direction:column;gap:6px;position:relative}
+.container .head{display:flex;align-items:center;gap:6px;font:700 14px/1 var(--display)}
+.container .head svg{width:26px;height:26px}
+.container .inner{display:flex;gap:6px;background:rgba(255,255,255,.55);border-radius:12px;padding:6px;min-width:150px}
+.mini{width:54px;height:54px;border:2.5px solid var(--ink);border-radius:12px;display:grid;place-items:center;background:var(--c)}
+.mini svg{width:30px;height:30px}
+.mini.act{border-radius:6px}
+
+/* Klang */
+.soundboard{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.voicebox{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;max-width:760px}
+.voicebox input{flex:1 1 280px;min-height:52px;border:2.5px solid var(--ink);border-radius:14px;padding:0 14px;font:600 17px var(--text);color:var(--ink);background:#fff}
+
+/* Code und Prompts */
+.prompt{position:relative;background:var(--nacht);color:#E7EBF7;border-radius:16px;padding:18px 20px;margin:14px 0;font:13.8px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word;max-width:860px}
+.prompt .copy{position:absolute;top:10px;right:10px;border:2px solid #E7EBF7;background:transparent;color:#E7EBF7;border-radius:10px;padding:5px 10px;font:700 13px var(--display);cursor:pointer}
+.prompt .copy:hover{background:#E7EBF7;color:var(--nacht)}
+.prompt.code{color:#DDE6FF}
+.prompt .c{color:#9FB0D6}
+pre.tree{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px 20px;font:13.8px/1.55 var(--mono);overflow-x:auto;max-width:860px}
+
+/* Fahrplan */
+.phase{display:grid;grid-template-columns:78px minmax(0,1fr);gap:22px;padding:30px 0 10px;border-top:2px solid var(--line)}
+.phase:first-of-type{border-top:0}
+.phase .num{font:800 3.4rem/1 var(--display);color:var(--zauber);letter-spacing:-.04em}
+.phase h3{margin:0 0 4px}
+.phase .meta{color:var(--muted);font-size:15px;margin:0 0 10px}
+.phase .meta b{color:var(--ink)}
+.phase dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:10px 0 0;font-size:15.5px;max-width:78ch}
+.phase dt{font-weight:700}
+.phase dd{margin:0}
+.milestone{background:var(--zauber-hell);border-radius:18px;padding:16px 20px;margin:14px 0 4px;max-width:78ch}
+.milestone b{font-family:var(--display)}
+
+/* Modellwahl */
+.versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0;max-width:900px}
+.versus > div{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px 18px}
+.versus > div.pick{border:3px solid var(--zauber);outline:0}
+.versus h4{margin:0 0 6px}
+.versus ul{margin:0;padding-left:1.1em;font-size:15.5px}
+
+footer{margin-top:90px;padding-top:24px;border-top:2px solid var(--line);font-size:14.5px;color:var(--muted)}
+
+@media (max-width:1050px){
+  .layout{grid-template-columns:1fr;gap:0;padding:0 18px 80px}
+  .toc{position:static;max-height:none;padding:18px 0 0}
+  .toc ol{display:flex;flex-wrap:wrap;gap:4px}
+  .toc a.lnk{background:rgba(255,255,255,.6);font-size:14px}
+  .hero{grid-template-columns:1fr}
+  .hero-art{max-width:460px}
+}
+@media (max-width:860px){
+  .lab{grid-template-columns:1fr;padding:14px;box-shadow:6px 6px 0 var(--ink)}
+  .program{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .versus{grid-template-columns:1fr}
+  .phase{grid-template-columns:1fr;gap:6px}
+  .phase .num{font-size:2.4rem}
+}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" aria-label="Inhalt">
+  <a class="brand" href="#top"><span id="tocBot"></span>Tüftelbot</a>
+  <ol>
+    <li><a class="lnk" href="#ueberblick">Worum es geht</a></li>
+    <li><a class="lnk" href="#ausprobieren">Zum Ausprobieren</a></li>
+    <li><a class="lnk" href="#spielprinzip">So läuft eine Runde</a></li>
+    <li><a class="lnk" href="#lernpfad">Fünf Welten</a></li>
+    <li><a class="lnk" href="#level">Die ersten 15 Level</a></li>
+    <li><a class="lnk" href="#baukasten">Roboter-Baukasten</a></li>
+    <li><a class="lnk" href="#design">Design-Studien</a></li>
+    <li><a class="lnk" href="#klang">Klang und Stimme</a></li>
+    <li><a class="lnk" href="#technik">Technik</a></li>
+    <li><a class="lnk" href="#claude-code">Arbeiten mit Claude Code</a></li>
+    <li><a class="lnk" href="#fahrplan">Fahrplan</a></li>
+    <li><a class="lnk" href="#oeffentlich">Später öffentlich</a></li>
+    <li><a class="lnk" href="#tipps">Tipps</a></li>
+  </ol>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div>
+    <h1>Tüftelbot</h1>
+    <p class="sub">Ein Roboter, den deine Tochter selbst baut und mit Befehlskarten programmiert.</p>
+    <p class="lead">In der Werkstatt steckt sie ihm Räder, eine Greifzange oder Libellenflügel an. Dann legt sie Karten in eine Reihe und tippt auf „Los“. Erst jetzt führt der Roboter das Programm aus und hilft im verwilderten Zaubergarten. Dieses Dokument beschreibt, wie du das Spiel komplett mit Claude Code baust: Engine, Grafik, Sound und Musik.</p>
+    <dl class="facts">
+      <dt>Für</dt><dd>deine Tochter, 7 Jahre, 1. Klasse</dd>
+      <dt>Spielt auf</dt><dd>Tablet und Laptop, direkt im Browser</dd>
+      <dt>Welten</dt><dd>Garten &amp; Tiere, Fantasie &amp; Magie</dd>
+      <dt>Erklärungen</dt><dd>kurze Lesetexte, jede Zeile mit Vorlesen-Knopf</dd>
+      <dt>Gebaut mit</dt><dd>Claude Code, GitHub, Vercel</dd>
+      <dt>Termin</dt><dd>keiner – gründlich statt schnell</dd>
+    </dl>
+  </div>
+  <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+</header>
+<p class="small muted">Tüftelbot ist nur ein Arbeitstitel. Den richtigen Namen gibt deine Tochter ihrem Roboter beim ersten Start.</p>
+
+<!-- ============ ÜBERBLICK ============ -->
+<section id="ueberblick">
+  <h2>Worum es geht</h2>
+  <p>Programmieren heißt: einer Maschine vorher genau sagen, was sie tun soll – und dann zuschauen, ob sie es richtig verstanden hat. Genau das ist der Kern des Spiels. Deine Tochter plant erst und sieht dann, was passiert. Klappt es nicht, sucht sie mit dem Marienkäfer Mira den Fehler. Ein Fehler ist dabei nie ein Verlieren, sondern der spannendste Teil.</p>
+  <p>Die Robotik steckt in der Werkstatt: Ein Roboter kann nur das, wofür er gebaut ist. Ohne Gießkanne kein Gießen, ohne Flügel kein Weg über den Teich. Wer das Rätsel lösen will, muss also erst überlegen, welche Teile der Roboter braucht.</p>
+
+  <h3>Was sie dabei lernt</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Grundidee</th><th>So erlebt sie es im Spiel</th><th>Ab Welt</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Reihenfolge</td><td>Pfeilkarten in der richtigen Reihenfolge legen, damit der Roboter zur Blume findet.</td><td>1</td></tr>
+      <tr><td class="k">Fehler finden</td><td>Der Roboter bleibt stehen, die falsche Karte leuchtet rot. Sie tauscht sie aus und startet neu.</td><td>1</td></tr>
+      <tr><td class="k">Zerlegen</td><td>Große Aufgabe in Teile teilen: erst zur Möhre, dann zum Hasen.</td><td>2</td></tr>
+      <tr><td class="k">Das passende Werkzeug</td><td>Für Matsch braucht es Ketten, für den Teich Flügel. Aktoren bestimmen, was ein Roboter kann.</td><td>2</td></tr>
+      <tr><td class="k">Wiederholung</td><td>„Wiederhole 3×“ spart Karten, wenn der Weg ein Muster hat.</td><td>3</td></tr>
+      <tr><td class="k">Sensoren und Entscheidungen</td><td>Das Farbauge sieht rote Seerosen: „Wenn rot, dann hüpfen“. Sehen, entscheiden, handeln.</td><td>4</td></tr>
+      <tr><td class="k">Eigene Befehle</td><td>Mehrere Karten werden zu einem Zauberspruch, den man immer wieder benutzen kann.</td><td>5</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Leitplanken aus deinen Antworten</h3>
+  <ul>
+    <li><b>Tablet und Laptop:</b> Alles geht per Tippen. Ziehen mit dem Finger ist ein Zusatz, keine Pflicht. Querformat, jede Schaltfläche mindestens 64 × 64 Pixel.</li>
+    <li><b>Browser-Stimme plus kurze Lesetexte:</b> Jeder Satz hat höchstens acht Wörter und daneben einen Vorlesen-Knopf. So kann sie mitlesen, muss aber nicht. Als Schrift empfehle ich Andika, die für Leseanfänger entworfen wurde.</li>
+    <li><b>Garten und Fantasie:</b> Der Roboter hilft der Eule Ottilie in ihrem verwilderten Zaubergarten. Vom Wiesengarten geht es bis zum Drachenschloss.</li>
+    <li><b>Kein fester Termin:</b> Der Fahrplan hat Etappen. Nach jeder Etappe ist das Spiel spielbar, und deine Tochter testet mit.</li>
+  </ul>
+</section>
+
+<!-- ============ AUSPROBIEREN ============ -->
+<section id="ausprobieren">
+  <h2>Der Kern zum Ausprobieren</h2>
+  <p>Diese Mini-Version zeigt, wie Werkstatt und Programmieren zusammenhängen. Was du links anbaust, bestimmt, welche Karten rechts erscheinen. Versuch ruhig, ohne Flügel über den Teich zu kommen – oder mit Sprungfedern einen anderen Weg zu finden.</p>
+
+  <div class="lab" id="lab">
+    <div class="werkstatt">
+      <h3>Werkstatt</h3>
+      <div class="robot-stage" id="robotStage"></div>
+      <h4>Antrieb</h4><div class="chips" data-slot="drive"></div>
+      <h4>Werkzeug</h4><div class="chips" data-slot="tool"></div>
+      <h4>Rücken</h4><div class="chips" data-slot="back"></div>
+      <h4>Kostüm</h4><div class="chips" data-slot="hat"></div>
+      <h4>Farbe</h4><div class="chips" data-slot="color"></div>
+    </div>
+    <div class="spielfeld">
+      <div class="tabs" role="tablist" id="levelTabs"></div>
+      <div class="task"><button class="speak" id="speakTask" aria-label="Aufgabe vorlesen"></button><p id="taskText"></p></div>
+      <div class="needs" id="needs"></div>
+      <div class="grid-wrap" id="gridWrap"><div class="grid" id="grid"></div><div class="bot" id="bot"></div></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+      <h4>Dein Programm</h4>
+      <div class="program" id="program" aria-label="Programmleiste"></div>
+      <h4>Karten</h4>
+      <div class="palette" id="palette"></div>
+      <div class="controls">
+        <button class="btn go" id="btnRun"></button>
+        <button class="btn" id="btnStep"></button>
+        <button class="btn" id="btnReset"></button>
+        <button class="btn" id="btnClear">Programm leeren</button>
+        <button class="btn" id="btnSpeed" aria-pressed="false">Tempo: Schnecke</button>
+      </div>
+      <p class="lab-tip">Karte antippen hängt sie hinten an. Karte im Programm antippen nimmt sie wieder heraus. „Schritt“ führt eine Karte nach der anderen aus.</p>
+    </div>
+  </div>
+  <p class="small muted">Diese Demo ist bewusst schlicht: Antippen statt Ziehen, drei Level, keine Schleifen. Im echten Spiel kommen Ziehen, Sterne, Mira als Helferin und die Weltkarte dazu.</p>
+</section>
+
+<!-- ============ SPIELPRINZIP ============ -->
+<section id="spielprinzip">
+  <h2>So läuft eine Runde</h2>
+  <p>Jedes Level folgt derselben Schleife. Sie dauert zwei bis fünf Minuten und endet immer mit einem kleinen Erfolg.</p>
+  <div class="diagram" id="loopDiagram" role="img" aria-label="Ablauf einer Runde: Auftrag hören, Roboter bauen, Programmieren, Ausprobieren, Fehler finden, Belohnung, dann wieder von vorn"></div>
+  <ol class="txt">
+    <li><b>Auftrag hören.</b> Eule Ottilie sagt in einem Satz, was zu tun ist. Der Satz steht auch da und wird vorgelesen.</li>
+    <li><b>Roboter bauen.</b> In der Werkstatt wählt sie Antrieb, Werkzeug und Rückenteil. Nur passende Teile lösen das Rätsel.</li>
+    <li><b>Programmieren.</b> Karten antippen oder in die Leiste ziehen. Die Leiste hat eine begrenzte Zahl Plätze, das macht spätere Schleifen spannend.</li>
+    <li><b>Ausprobieren.</b> „Los“ spielt alles ab, „Schritt“ eine Karte nach der anderen. Die aktive Karte hebt sich an.</li>
+    <li><b>Fehler finden.</b> Stoppt der Roboter, leuchtet die Karte rot, und der Roboter sagt, was los ist. Mira hilft nach Bedarf.</li>
+    <li><b>Belohnung.</b> Die Blume blüht, der Hase hüpft. Es gibt Zahnräder für den Kostümschrank und manchmal ein neues Teil.</li>
+  </ol>
+
+  <h3>Regeln, damit es nicht frustriert</h3>
+  <ul>
+    <li>Keine Zeitlimits, keine Leben, kein Game Over. Ein Fehlversuch kostet nichts.</li>
+    <li>Hilfe in Stufen: Nach zwei Fehlversuchen zeigt Mira, an welcher Stelle es hakt. Nach vier legt sie die erste richtige Karte hin.</li>
+    <li>Ein Stern fürs Lösen. Ein Bonus-Stern für ein besonders kurzes Programm ist freiwillig und wird nie verlangt.</li>
+    <li>Richtungen zuerst absolut: Der Pfeil nach rechts heißt „nach rechts“, egal wohin der Roboter schaut. Drehen aus Sicht des Roboters ist für viele Erstklässler noch schwer und kommt erst als Profi-Karte.</li>
+    <li>Jeder Tipp bekommt sofort eine Antwort: ein kleines Geräusch und ein Wackeln.</li>
+    <li>Farbe nie allein: Jede Kartenart hat auch ein eigenes Symbol und eine eigene Eckform.</li>
+    <li>Nach drei Leveln eine natürliche Pause: Ottilie gähnt, der Garten geht schlafen.</li>
+    <li>Ein Elternbereich hinter einer kleinen Rechenaufgabe. Keine Werbung, keine Käufe, kein Tracking.</li>
+  </ul>
+</section>
+
+<!-- ============ LERNPFAD ============ -->
+<section id="lernpfad">
+  <h2>Fünf Welten, ein Lernpfad</h2>
+  <p>Jede Welt bringt genau eine neue Programmier-Idee und ein neues Robotik-Thema. Das erste Release umfasst Welt 1 und 2 sowie drei Level aus Welt 3 als Ausblick auf Schleifen.</p>
+  <div class="gallery" id="worldGallery"></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Welt</th><th>Geschichte</th><th>Programmier-Idee</th><th>Robotik-Idee</th><th>Neue Teile</th><th>Neue Karten</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 Wiesengarten</td><td>Die Blumen sind durstig, der Weg ist voller Steine.</td><td>Reihenfolge, Fehler finden</td><td>Ein Antrieb bewegt den Roboter</td><td>Räder, Gießkanne</td><td>Pfeile, Gießen</td></tr>
+      <tr><td class="k">2 Gemüsebeet</td><td>Die Hasen haben Hunger, Matsch und Hecken versperren den Weg.</td><td>Aufgaben zerlegen</td><td>Jedes Gelände braucht das passende Teil</td><td>Greifzange, Ketten, Sprungfedern, Libellenflügel</td><td>Aufheben, Ablegen, Hüpfen</td></tr>
+      <tr><td class="k">3 Glühwürmchenwald</td><td>Im dunklen Wald müssen die Laternen wieder leuchten.</td><td>Schleifen</td><td>Energie: Der Akku reicht nur für eine bestimmte Zahl Schritte</td><td>Laterne, Rucksack, Schaufel</td><td>Wiederhole, Leuchten, Graben</td></tr>
+      <tr><td class="k">4 Feenteich</td><td>Bunte Seerosen zeigen, wo es sicher langgeht.</td><td>Wenn … dann</td><td>Sensoren: sehen, entscheiden, handeln</td><td>Farbauge</td><td>Wenn rot / blau / gelb</td></tr>
+      <tr><td class="k">5 Drachenschloss</td><td>Ein verschlafener Drache bewacht das Tor zum Schlossgarten.</td><td>Eigene Befehle</td><td>Alle Teile arbeiten zusammen</td><td>Magnet, zweiter Werkzeugplatz</td><td>Zauberspruch</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Später als Bonus: ein Profi-Modus mit „links drehen“ und „rechts drehen“ aus Sicht des Roboters.</p>
+</section>
+
+<!-- ============ LEVEL ============ -->
+<section id="level">
+  <h2>Die ersten 15 Level</h2>
+  <p>Die Spieltexte sind schon in Lesetext-Länge geschrieben. Kürzel in der Lösungsidee: Pfeile sind Bewegungskarten, G = Gießen, A = Aufheben, L = Ablegen, H = Hüpfen, W3(…) = Wiederhole 3×. Die exakten Lösungen und Bonus-Grenzen berechnet später der Level-Prüfer.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Level</th><th>Name</th><th>Spieltext</th><th>Neu dabei</th><th>Lösungsidee</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1-1</td><td>Hallo, Roboter!</td><td>„Fahr zur Blume.“</td><td>Pfeilkarte, Los-Knopf</td><td>→ → →</td></tr>
+      <tr><td class="k">1-2</td><td>Um die Ecke</td><td>„Fahr zum Pilz.“</td><td>Zwei Richtungen</td><td>→ → ↓ ↓</td></tr>
+      <tr><td class="k">1-3</td><td>Steine im Weg</td><td>„Fahr um die Steine.“</td><td>Umweg planen</td><td>↓ → → → ↑</td></tr>
+      <tr><td class="k">1-4</td><td>Durstige Blume</td><td>„Gieß die Blume.“</td><td>Gießkanne, Karte Gießen</td><td>→ → G</td></tr>
+      <tr><td class="k">1-5</td><td>Drei Blumen</td><td>„Gieß alle Blumen.“</td><td>Mehrere Ziele</td><td>→ G → → G ↓ G</td></tr>
+      <tr><td class="k">1-6</td><td>Mira hilft</td><td>„Hier stimmt was nicht.“</td><td>Fertiges Programm reparieren</td><td>eine Karte tauschen</td></tr>
+      <tr><td class="k">2-1</td><td>Die Werkstatt</td><td>„Bring die Möhre zum Hasen.“</td><td>Werkstatt, Greifzange</td><td>→ → A → → L</td></tr>
+      <tr><td class="k">2-2</td><td>Matschweg</td><td>„Der Weg ist matschig.“</td><td>Ketten statt Räder</td><td>Teil tauschen, dann → → → A ↓ L</td></tr>
+      <tr><td class="k">2-3</td><td>Die Hecke</td><td>„Spring über die Hecke.“</td><td>Sprungfedern, Hüpfen</td><td>→ H → G</td></tr>
+      <tr><td class="k">2-4</td><td>Der Teich</td><td>„Flieg über den Teich.“</td><td>Libellenflügel</td><td>→ → → G</td></tr>
+      <tr><td class="k">2-5</td><td>Welches Teil?</td><td>„Bau den Roboter richtig.“</td><td>Teil selbst wählen, mehrere Lösungen</td><td>Flügel oder Federn</td></tr>
+      <tr><td class="k">2-6</td><td>Großer Erntetag</td><td>„Bring beide Möhren zum Hasen.“</td><td>Langes Programm, zerlegen</td><td>etwa 12 Karten</td></tr>
+      <tr><td class="k">3-1</td><td>Immer geradeaus</td><td>„Fahr zur Laterne.“</td><td>Wiederhole, nur 3 Kartenplätze</td><td>W3(→ →)</td></tr>
+      <tr><td class="k">3-2</td><td>Die Treppe</td><td>„Klettere zum Glühwürmchen.“</td><td>Muster erkennen</td><td>W3(→ ↑)</td></tr>
+      <tr><td class="k">3-3</td><td>Laternenweg</td><td>„Mach alle Laternen an.“</td><td>Laterne, Leuchten in der Schleife</td><td>W4(→ Leuchten)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ BAUKASTEN ============ -->
+<section id="baukasten">
+  <h2>Der Roboter-Baukasten</h2>
+  <p>Der Roboter hat vier Steckplätze: Antrieb, Werkzeug, Rücken und Kopf. Jedes Teil bringt entweder neue Karten mit oder erlaubt neues Gelände. Kostüme und Farben sind eine eigene Ebene, reine Verzierung, und ändern nichts am Können. So bleibt klar: Wer den Roboter stärker machen will, baut Teile an; wer ihn hübsch machen will, geht in den Kostümschrank.</p>
+  <div class="gallery" id="partsGallery" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+  <p class="small muted">Belohnung für Welt 5: ein zweiter Werkzeugplatz. Dann muss sie nicht mehr zwischen Gießkanne und Greifzange wählen – und plant größere Aufgaben.</p>
+</section>
+
+<!-- ============ DESIGN ============ -->
+<section id="design">
+  <h2>Design-Studien</h2>
+  <p>Alle Bilder auf dieser Seite sind mit Code gezeichnet, als SVG – genau so, wie Claude Code später die Spielgrafik baut. Kein Bild ist heruntergeladen. Das ist der Beweis, dass der Weg „alles aus Code“ trägt.</p>
+
+  <h3>Drei Stilrichtungen</h3>
+  <div class="gallery three" id="styleGallery"></div>
+  <div class="note"><p><b>Empfehlung: Bilderbuch.</b> Dicke Konturen und klare Formen sind für Siebenjährige am leichtesten zu lesen, bleiben auf jedem Tablet gestochen scharf, und jedes Teil ist eine eigene kleine Grafik-Komponente. Den Pixel-Look kannst du später als freischaltbares „Retro-Kostüm“ einbauen.</p></div>
+
+  <h3>Die Figuren</h3>
+  <div class="gallery three" id="charGallery"></div>
+
+  <h3>Spielfeld-Kacheln</h3>
+  <p>Das Spielfeld ist ein Raster. Die Kacheln sind leicht schachbrettartig getönt, damit man Schritte abzählen kann. Jede Kachel ist eine Funktion, die SVG zurückgibt – neue Kacheln sind wenige Zeilen Code.</p>
+  <div class="gallery tiles" id="tileGallery"></div>
+
+  <h3>Befehlskarten</h3>
+  <p>Jede Kartenart hat eine Farbe, eine Eckform und ein Symbol. Wiederhole- und Wenn-Karten sind Behälter, in die man andere Karten legt – wie bei Scratch Junior, aber größer und mit weniger Text.</p>
+  <div class="cardrow" id="cardStudy"></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Kartenart</th><th>Farbe</th><th>Ecke</th><th>Beispiele</th><th>Ab Welt</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Bewegung</td><td>Himmelblau</td><td>Kreis</td><td>Hoch, runter, links, rechts, hüpfen</td><td>1</td></tr>
+      <tr><td class="k">Aktion</td><td>Sonnengelb</td><td>Quadrat</td><td>Gießen, aufheben, ablegen, leuchten</td><td>1</td></tr>
+      <tr><td class="k">Wiederhole</td><td>Blattgrün</td><td>Schleife</td><td>Wiederhole 2× bis 5×</td><td>3</td></tr>
+      <tr><td class="k">Wenn</td><td>Blütenrosa</td><td>Raute</td><td>Wenn rot, wenn blau, wenn gelb</td><td>4</td></tr>
+      <tr><td class="k">Zauberspruch</td><td>Flieder</td><td>Stern</td><td>Eigene Karte aus mehreren Karten</td><td>5</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Kostümschrank</h3>
+  <p>Für gelöste Level gibt es Zahnräder. Damit kauft sie Kostüme. Saisonale Kostüme wie die Wichtelmütze tauchen nur im Dezember auf – ein Grund, wiederzukommen.</p>
+  <div class="gallery" id="costumeGallery" style="grid-template-columns:repeat(auto-fill,minmax(146px,1fr))"></div>
+
+  <h3>Bildschirme</h3>
+  <p>Der Level-Bildschirm im Querformat auf dem Tablet: oben der Auftrag mit Vorlesen-Knopf, links das Spielfeld, rechts der Roboter und die Karten, unten die Programmleiste und ein großer Los-Knopf.</p>
+  <div class="mock" id="mockLevel"></div>
+  <p>Die Weltkarte: ein Pfad durch den Zaubergarten. Gelöste Level tragen einen Stern, gesperrte Welten liegen im Nebel.</p>
+  <div class="mock" id="mockMap"></div>
+
+  <h3>Farben und Schrift</h3>
+  <div class="gallery" id="paletteGallery" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+  <p>Für alle Texte im Spiel empfehle ich <b>Andika</b>. Sie wurde von SIL speziell für Leseanfänger entworfen: einstöckiges a, klar unterscheidbare Buchstaben wie I, l und 1. Sie steht unter der freien OFL-Lizenz und wird selbst gehostet. Diese Seite ist in Andika gesetzt.</p>
+  <p style="font:700 2.1rem/1.3 var(--text);margin:10px 0 0">Gieß die Blume.<br>Bring die Möhre zum Hasen.</p>
+</section>
+
+<!-- ============ KLANG ============ -->
+<section id="klang">
+  <h2>Klang, Musik und Stimme – alles aus Code</h2>
+  <p>Kein Ton wird aufgenommen oder heruntergeladen. Die Web Audio API im Browser erzeugt alles aus Oszillatoren, Rauschen und Lautstärke-Kurven. Hör selbst – das hier ist der gleiche Ansatz, den Claude Code im Spiel umsetzt.</p>
+  <h4>Geräusche</h4>
+  <div class="soundboard" id="sfxBoard"></div>
+  <h4>Musik je Welt</h4>
+  <div class="soundboard" id="musicBoard"></div>
+  <h4>Stimme</h4>
+  <div class="voicebox">
+    <input id="voiceText" value="Hallo! Ich bin dein Roboter. Wie soll ich heißen?" aria-label="Text zum Vorlesen">
+    <button class="btn" id="voiceBtn">Vorlesen</button>
+  </div>
+  <p class="small muted" id="voiceInfo">Die Browser-Stimme wird geprüft …</p>
+
+  <h3>Klang-Regeln</h3>
+  <ul>
+    <li>Jeder Tipp hat einen leisen Klick, jede Aktion ihren eigenen Ton.</li>
+    <li>Fehler klingen freundlich wie ein „Boing“, nie nach Alarm.</li>
+    <li>Jede Welt hat eine leise Musikschleife in Pentatonik. In dieser Tonleiter klingt fast jede Tonfolge harmonisch – der Sequencer kann also später Variationen würfeln, ohne dass es schief klingt.</li>
+    <li>Musik und Effekte sind getrennt regelbar. Während vorgelesen wird, wird die Musik automatisch leiser.</li>
+    <li>Auf iPad und iPhone darf Ton erst nach dem ersten Tippen starten. Deshalb beginnt das Spiel mit einem großen „Los geht’s“-Knopf.</li>
+  </ul>
+  <h3>Zur Browser-Stimme</h3>
+  <p>Die Web Speech API ist kostenlos und auf dem iPad auch offline verfügbar. Die Qualität hängt aber vom Gerät ab: Manche deutschen Stimmen klingen sehr natürlich, andere blechern. Teste auf ihrem Tablet und mach die Stimme im Elternbereich wählbar. Wenn dich keine Stimme überzeugt, kannst du später einmalig Sprachdateien erzeugen lassen und mitliefern – der Vorlese-Dienst bleibt dabei gleich.</p>
+</section>
+
+<!-- ============ TECHNIK ============ -->
+<section id="technik">
+  <h2>Technik: so wird das Spiel gebaut</h2>
+  <p>Für ein Raster mit ein paar Figuren braucht es keine große Game-Engine. Eine kleine, eigene Engine ist übersichtlicher, schneller geladen und passt zu deinem Ziel, dass Claude Code alles selbst schreibt. Bibliotheken nutzen wir nur für Infrastruktur. Alles, was man sieht und hört, entsteht im Projekt.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Baustein</th><th>Wahl</th><th>Warum</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Sprache</td><td>TypeScript, streng</td><td>Typen fangen Fehler in Level-Daten früh ab, und Claude Code arbeitet damit sehr zuverlässig.</td></tr>
+      <tr><td class="k">Build</td><td>Vite</td><td>Schnell, erzeugt eine statische Seite – ideal für Vercel.</td></tr>
+      <tr><td class="k">Oberfläche</td><td>React</td><td>Menüs, Werkstatt, Programmleiste, Elternbereich.</td></tr>
+      <tr><td class="k">Spielwelt</td><td>Eigene Engine auf SVG</td><td>Bleibt auf jedem Display scharf. Roboterteile und Kostüme sind einfach Komponenten.</td></tr>
+      <tr><td class="k">Animation</td><td>Eigene Zeitleiste mit Easing</td><td>Ein Programmschritt ergibt eine Animation, gesteuert vom Interpreter.</td></tr>
+      <tr><td class="k">Klang</td><td>Web Audio API, eigener Synth und Sequencer</td><td>Keine Audiodateien, winzige Ladezeit.</td></tr>
+      <tr><td class="k">Stimme</td><td>Web Speech API</td><td>Kostenlos, deutsch, auf dem iPad offline.</td></tr>
+      <tr><td class="k">Daten prüfen</td><td>Zod</td><td>Jede Level-Datei wird beim Build geprüft.</td></tr>
+      <tr><td class="k">Tests</td><td>Vitest und Playwright</td><td>Logik-Tests plus Bildschirmfotos im Tablet-Format.</td></tr>
+      <tr><td class="k">Offline</td><td>PWA mit Service Worker</td><td>Auf dem iPad wie eine App, ohne Browserleiste, auch im Flugmodus.</td></tr>
+      <tr><td class="k">Speichern</td><td>localStorage hinter einer Schnittstelle</td><td>Später Cloud-Speicher, ohne das Spiel umzubauen.</td></tr>
+      <tr><td class="k">Hosting</td><td>GitHub und Vercel</td><td>Jeder Pull Request bekommt eine eigene Vorschau-Adresse zum Testen auf dem Tablet.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Die Bausteine</h3>
+  <div class="diagram" id="moduleDiagram" role="img" aria-label="Module: Inhalte und Oberfläche speisen den Kern, der Kern liefert Ereignisse an Darstellung und Klang, die Oberfläche nutzt den Speicher"></div>
+  <p>Der wichtigste Grundsatz: Der Kern kennt keinen Bildschirm. Er rechnet nur aus, was passiert, und meldet es als Ereignisse. Die Darstellung macht daraus Animationen, der Klang Geräusche. Dadurch kann Claude Code jedes Level automatisch testen, ohne einen Browser zu öffnen.</p>
+
+  <h3>Das Herz: ein Interpreter, der Ereignisse liefert</h3>
+  <p>Ein Programm ist intern ein Baum, keine flache Liste. Dann passen Schleifen, Wenn-Karten und Zaubersprüche später ohne Umbau hinein.</p>
+<pre class="prompt code"><span class="c">// Ein Programm ist ein Baum aus Knoten.</span>
+type Knoten =
+  | { typ: 'befehl'; id: BefehlId }
+  | { typ: 'wiederhole'; mal: number; inhalt: Knoten[] }
+  | { typ: 'wenn'; farbe: Farbe; dann: Knoten[]; sonst?: Knoten[] }
+  | { typ: 'zauberspruch'; name: string };
+
+<span class="c">// Der Interpreter liefert Schritt für Schritt Ereignisse.
+// Die Darstellung animiert sie, Tests prüfen sie direkt.</span>
+function* ausfuehren(programm: Knoten[], welt: Welt): Generator&lt;Ereignis&gt; { … }
+
+type Ereignis =
+  | { art: 'bewegt'; von: Feld; nach: Feld; karte: KartenPfad }
+  | { art: 'blockiert'; grund: 'rand' | 'stein' | 'wasser' | 'hecke'; karte: KartenPfad }
+  | { art: 'gegossen' | 'aufgehoben' | 'abgelegt'; feld: Feld; karte: KartenPfad }
+  | { art: 'geschafft' }
+  | { art: 'programmEnde' };</pre>
+  <ul>
+    <li><b>Schritt-Modus und Tempo</b> kommen geschenkt: Die Darstellung holt sich einfach das nächste Ereignis.</li>
+    <li><b>Die aktive Karte leuchtet</b>, weil jedes Ereignis den Pfad zur auslösenden Karte kennt – auch innerhalb einer Schleife.</li>
+    <li><b>Schutz vor Endlosschleifen:</b> Nach 200 Schritten hält der Interpreter freundlich an.</li>
+    <li><b>Gleiche Eingabe, gleiches Ergebnis.</b> Kein Zufall im Kern, damit Tests verlässlich sind.</li>
+  </ul>
+
+  <h3>Erweiterbar über Daten</h3>
+  <p>Teile, Kostüme und Level sind Daten, kein fest verdrahteter Code. Ein neues Teil ist eine neue Datei plus ein Eintrag in der Liste – der Kern bleibt unberührt.</p>
+<pre class="prompt code"><span class="c">// src/content/teile/sprungfedern.ts</span>
+export const sprungfedern: TeilDef = {
+  id: 'sprungfedern',
+  steckplatz: 'antrieb',
+  name: 'Sprungfedern',
+  spruch: 'Damit kann ich hüpfen!',
+  bringtKarten: ['huepfen'],
+  faehigkeiten: [],                    <span class="c">// z. B. ['ueberWasser'] bei Flügeln</span>
+  freischalten: { nachLevel: '2-2' },
+  Sprite: SprungfedernSprite,          <span class="c">// SVG-Komponente, von Claude Code gezeichnet</span>
+};</pre>
+<pre class="prompt code"><span class="c">// src/content/welten/gemuesebeet/2-3.json</span>
+{
+  "id": "2-3",
+  "titel": "Die Hecke",
+  "auftrag": "Spring über die Hecke.",
+  "raster": [
+    "R . H . B",
+    ". . H . .",
+    "s . H . ."
+  ],
+  "legende": { "R": "start", "H": "hecke", "B": "blume", "s": "stein" },
+  "teile": ["raeder", "sprungfedern", "giesskanne"],
+  "kartenplaetze": 6,
+  "ziel": [{ "typ": "gegossen", "alle": "blume" }],
+  "referenzloesung": ["rechts", "huepfen", "rechts", "giessen"]
+}</pre>
+
+  <h3>Automatischer Level-Prüfer</h3>
+  <p>Ein kleiner Löser probiert per Breitensuche alle Kartenfolgen durch, bis er die kürzeste Lösung findet. Damit passieren drei Dinge automatisch: Jedes Level ist nachweislich lösbar, die Grenze für den Bonus-Stern ergibt sich von selbst, und der Build schlägt fehl, wenn eine Änderung ein Level kaputt macht. Für deine Tochter heißt das: kein Level, an dem sie verzweifelt, weil es gar nicht geht.</p>
+
+  <h3>Projektstruktur</h3>
+<pre class="tree">tueftelbot/
+├─ CLAUDE.md                 Projektregeln für Claude Code
+├─ docs/
+│  ├─ spielkonzept.md        dieses Dokument als Markdown
+│  ├─ architektur.md         entsteht in Phase 0
+│  ├─ stil.md                Farben, Formen, Schrift, Tonfall
+│  └─ ideen.md               Wunschliste für später
+├─ .claude/skills/           neues-level, neues-teil, neues-kostuem, spieltest
+├─ src/
+│  ├─ core/                  Welt, Roboter, Befehle, Interpreter, Regeln, Löser
+│  ├─ content/               welten/, teile/, kostueme/, texte.de.ts
+│  ├─ render/                SVG-Szene, Sprites, Zeitleiste, Funkeln
+│  ├─ audio/                 synth.ts, sequencer.ts, musik/, stimme.ts
+│  ├─ ui/                    Titel, Weltkarte, Werkstatt, Level, Kostümschrank, Eltern
+│  └─ save/                  SaveService, lokal (später: cloud)
+├─ tests/                    Vitest (Kern, Level) und Playwright (Bildschirme)
+└─ public/                   Manifest, Icons, selbst gehostete Schrift</pre>
+</section>
+
+<!-- ============ CLAUDE CODE ============ -->
+<section id="claude-code">
+  <h2>So arbeitest du mit Claude Code</h2>
+
+  <h3>Opus 5.5 oder Fable 5.2?</h3>
+  <p><b>Meine Empfehlung: Opus 5.5 als Standard, Fable 5.2 gezielt für die schweren Brocken.</b></p>
+  <div class="versus">
+    <div class="pick">
+      <h4>Opus 5.5 – für den Alltag <span class="badge">Standard</span></h4>
+      <ul>
+        <li>Level bauen, Grafiken zeichnen, Sounds, Bildschirme, kleine Fehler.</li>
+        <li>Halb so teuer pro Token wie Fable 5.2 (API: 4 $ / 20 $ statt 8 $ / 40 $ je Million Tokens ein/aus).</li>
+        <li>Bei Alltagsaufgaben in Vergleichstests gleichauf mit Fable 5.2.</li>
+        <li>Für Login und Konten in Phase 7 die sichere Wahl.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Fable 5.2 – für die Architektur</h4>
+      <ul>
+        <li>Phase 0 und 1: Datenmodell, Interpreter, Engine-Grundgerüst.</li>
+        <li>Musik-Sequencer und Level-Löser.</li>
+        <li>Hartnäckige Fehler, große Umbauten, ein Review vor jedem Release.</li>
+        <li>Stärker bei langen, selbstständigen Aufgaben, verbraucht aber mehr Tokens – im Abo ist dein Kontingent schneller aufgebraucht.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Das Spiel bewegt sich auf gut bekanntem Terrain: TypeScript, SVG, Web Audio. Dafür ist Opus 5.5 völlig ausreichend. Der Aufpreis für Fable 5.2 lohnt sich dort, wo eine falsche Grundsatzentscheidung später teuer wird. Wechseln kannst du jederzeit mit <code>/model</code> in Claude Code. Für Planungsaufgaben lohnt sich zusätzlich ein höherer Denkaufwand („effort“).</p>
+  <p class="small muted">Ein Detail für später: Fable hat strengere Sicherheitsfilter. In einem Praxistest lehnte die Vorgängerversion Fable 5 Login-Code ab, und Claude Code fiel auf Opus zurück. Für Konten und Anmeldung also gleich Opus 5.5 nehmen.</p>
+
+  <h3>Einrichtung</h3>
+  <ol class="txt">
+    <li>Auf GitHub ein Repository anlegen, zum Beispiel <code>tueftelbot</code>, und lokal klonen.</li>
+    <li>Dieses Dokument als <code>docs/spielkonzept.md</code> ablegen (Claude Code kann es aus der HTML-Datei umwandeln) und die CLAUDE.md unten einfügen.</li>
+    <li>Claude Code im Ordner starten und den Prompt aus Phase 0 einfügen.</li>
+    <li>Bei Vercel das Repository verbinden: Der Hauptzweig wird die Live-Version, jeder Pull Request bekommt eine Vorschau-Adresse.</li>
+  </ol>
+
+  <h3>CLAUDE.md als Gedächtnis des Projekts</h3>
+  <p>Diese Datei liest Claude Code bei jeder Sitzung. Sie enthält die Regeln, die nie verletzt werden dürfen.</p>
+<pre class="prompt" id="claudeMd"><button class="copy" data-copy="claudeMd">Kopieren</button># Tüftelbot – Projektregeln
+
+## Was wir bauen
+Ein Lernspiel für ein 7-jähriges Mädchen in der 1. Klasse. Sie baut in einer Werkstatt
+einen Roboter, programmiert ihn mit Befehlskarten und löst Rätsel im Zaubergarten.
+Ziel: Grundideen von Programmierung und Robotik spielerisch erleben.
+Spielt auf Tablet (Touch, Querformat) und Laptop, im Browser.
+Ausführliches Konzept: docs/spielkonzept.md. Stil: docs/stil.md.
+
+## Harte Regeln
+- Alle Grafiken entstehen als Code (SVG-Komponenten). Keine fremden Bilder oder Sprites.
+- Alle Geräusche und Musik entstehen mit der Web Audio API. Keine Audiodateien.
+- Schrift: Andika, selbst gehostet. Keine externen CDNs zur Laufzeit.
+- Oberfläche auf Deutsch. Höchstens 8 Wörter pro Satz, einfache Wörter.
+  Jeder Spieltext hat einen Vorlesen-Knopf (Web Speech API).
+- Jede Schaltfläche mindestens 64 × 64 px. Alles per Tippen bedienbar, Ziehen ist optional.
+- Keine Zeitlimits, keine Leben, kein Game Over. Fehler sind Hinweise, keine Strafen.
+- Kein Tracking, keine Werbung, keine Analytics.
+- Richtungskarten sind absolut (hoch/runter/links/rechts), nicht relativ zum Roboter.
+
+## Architektur
+- src/core: reine Spiellogik ohne DOM. Deterministisch. Der Interpreter ist ein
+  Generator und liefert Ereignisse. Alles mit Vitest getestet.
+- src/content: Level (JSON), Teile, Kostüme, Texte als Daten. Mit Zod geprüft.
+- src/render: SVG-Szene, Sprites als Komponenten, eigene Animations-Zeitleiste.
+- src/audio: Synth, Sequencer, Vorlese-Dienst.
+- src/ui: Bildschirme. src/save: SaveService-Schnittstelle (jetzt localStorage).
+- Neue Teile, Kostüme und Level dürfen keine Änderung in src/core erfordern.
+
+## Arbeitsweise
+- Vor größeren Änderungen erst einen Plan vorschlagen.
+- Nach jeder Änderung: npm run check (Typecheck, Lint, Tests) muss grün sein.
+- Jedes Level hat eine Referenzlösung und wird vom Löser geprüft.
+- Bei Änderungen an der Oberfläche: Playwright-Screenshot in 1024×768 und 1440×900
+  ansehen und selbst kritisch prüfen.
+- Kleine Commits, deutsche Commit-Nachrichten.</pre>
+
+  <h3>Wiederkehrende Aufgaben als eigene Befehle</h3>
+  <p>Lass dir von Claude Code für diese Aufgaben Skills im Ordner <code>.claude/skills/</code> anlegen. Dann reicht später ein kurzer Befehl.</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Befehl</th><th>Was er tut</th></tr></thead>
+    <tbody>
+      <tr><td class="k">/neues-level</td><td>Legt die Level-Datei aus deiner Idee an, findet mit dem Löser die kürzeste Lösung, schreibt den Test und zeigt einen Screenshot.</td></tr>
+      <tr><td class="k">/neues-teil</td><td>Teil-Datei, SVG-Sprite in allen Roboterfarben, Karten und Fähigkeiten registrieren, Symbol für die Werkstatt.</td></tr>
+      <tr><td class="k">/neues-kostuem</td><td>SVG-Ebene, Preis in Zahnrädern, Vorschau auf allen Antrieben.</td></tr>
+      <tr><td class="k">/spieltest</td><td>Spielt alle Level mit ihren Referenzlösungen durch und macht Tablet-Screenshots.</td></tr>
+      <tr><td class="k">/lesetext-check</td><td>Prüft alle Spieltexte: höchstens acht Wörter pro Satz, keine schweren Wörter.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Der Arbeitsrhythmus</h3>
+  <ol class="txt">
+    <li><b>Planen:</b> Claude Code schlägt im Plan-Modus einen Plan für die Etappe vor. Du korrigierst, bevor Code entsteht.</li>
+    <li><b>Bauen:</b> Auf einem eigenen Branch. Tests laufen nach jeder Änderung.</li>
+    <li><b>Vorschau:</b> Pull Request öffnen. Vercel baut eine Vorschau, die du auf dem Tablet öffnest.</li>
+    <li><b>Spieltest:</b> Deine Tochter spielt, du schaust zu und hilfst nicht. Notiere, wo sie stockt.</li>
+    <li><b>Nachbessern:</b> Deine Notizen gehen als Aufgaben zurück an Claude Code. Dann zusammenführen.</li>
+  </ol>
+</section>
+
+<!-- ============ FAHRPLAN ============ -->
+<section id="fahrplan">
+  <h2>Fahrplan in acht Etappen</h2>
+  <p>Ein Abend sind hier etwa zwei Stunden mit Claude Code. Nach Etappe 1 ist das Spiel spielbar, nach Etappe 5 ist es eine fertige Version für zu Hause. Die Prompts kannst du direkt kopieren.</p>
+
+  <div class="phase">
+    <div class="num">0</div>
+    <div>
+      <h3>Fundament</h3>
+      <p class="meta"><b>1 Abend.</b> Modell: Fable 5.2 für den Architektur-Plan, Opus 5.5 fürs Einrichten.</p>
+<pre class="prompt" id="p0"><button class="copy" data-copy="p0">Kopieren</button>Lies docs/spielkonzept.md und CLAUDE.md.
+Richte ein Vite-Projekt mit React und TypeScript (strict) ein, dazu Vitest, ESLint,
+Prettier und Playwright. Lege die Ordnerstruktur aus CLAUDE.md an. Erstelle
+`npm run check` (Typecheck, Lint, Tests) und eine GitHub Action, die es bei jedem
+Push ausführt. Baue eine Startseite mit dem Spieltitel und einem großen Knopf
+„Los geht's“.
+Schlage mir danach im Plan-Modus die Architektur von src/core vor: Welt, Roboter,
+Teile, Befehle, Interpreter als Generator, Ereignisse, Siegbedingungen.
+Schreibe sie nach meiner Freigabe nach docs/architektur.md – noch ohne Umsetzung.</pre>
+      <dl><dt>Fertig, wenn</dt><dd>Vercel die Startseite zeigt, <code>npm run check</code> grün ist und docs/architektur.md steht.</dd></dl>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="num">1</div>
+    <div>
+      <h3>Erster spielbarer Kern</h3>
+      <p class="meta"><b>2–3 Abende.</b> Modell: Fable 5.2 für Kern und Interpreter, danach Opus 5.5.</p>
+<pre class="prompt" id="p1"><button class="copy" data-copy="p1">Kopieren</button>Setze src/core nach docs/architektur.md um: Rasterwelt mit Kacheln (Gras, Stein,
+Blume), Roboter mit Position und Blickrichtung, Befehle hoch/runter/links/rechts und
+gießen, Interpreter als Generator mit Ereignissen. Teste jeden Befehl mit Vitest.
+Dann der Level-Bildschirm: Spielfeld als SVG, Programmleiste mit 10 Plätzen,
+Karten-Palette (Antippen fügt hinzu, Antippen im Programm entfernt), Knöpfe Los,
+Schritt und Zurück auf Start. Die aktive Karte hebt sich an, der Roboter bewegt sich
+mit kurzer, federnder Animation. Zeichne Roboter und Kacheln als SVG-Komponenten im
+Bilderbuch-Stil: dicke dunkle Konturen, weiche Formen, Farben aus docs/stil.md.
+Baue die Level 1-1 bis 1-4 als JSON mit Referenzlösung und Test.
+Prüfe das Ergebnis per Playwright-Screenshot in 1024×768.</pre>
+      <dl><dt>Fertig, wenn</dt><dd>Level 1-1 bis 1-4 auf dem Tablet spielbar sind und jedes Level einen grünen Test hat.</dd>
+      <dt>Testfrage</dt><dd>Versteht deine Tochter ohne Erklärung, dass sie erst Karten legt und dann startet?</dd></dl>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="num">2</div>
+    <div>
+      <h3>Werkstatt und Teile</h3>
+      <p class="meta"><b>2–3 Abende.</b> Modell: Opus 5.5.</p>
+<pre class="prompt" id="p2"><button class="copy" data-copy="p2">Kopieren</button>Baue das Teile-System: Der Roboter hat die Steckplätze Antrieb, Werkzeug, Rücken und
+Kopf. Kostüme und Farbe sind eine eigene, rein optische Ebene. Jedes Teil ist eine
+Datei in src/content/teile mit Name, Steckplatz, Karten, Gelände-Fähigkeiten,
+Freischalt-Bedingung und SVG-Sprite. Lege an: Räder, Ketten, Sprungfedern,
+Greifzange, Gießkanne, Libellenflügel. Neue Kacheln: Hecke, Wasser, Matsch, Möhre,
+Hasenbau. Die Palette zeigt nur Karten, die die angebauten Teile erlauben. Fehlt ein
+Teil, sagt der Roboter freundlich, was ihm fehlt, und der Werkstatt-Knopf wackelt.
+Baue den Werkstatt-Bildschirm: große Roboter-Vorschau, Teile-Schubladen pro
+Steckplatz, Farbwahl, beim ersten Start eine Namensgebung für den Roboter.
+Lege die Level 2-1 bis 2-6 an.</pre>
+      <dl><dt>Fertig, wenn</dt><dd>ein neues Teil nur eine neue Datei plus einen Listeneintrag braucht, ohne Änderung im Kern.</dd>
+      <dt>Testfrage</dt><dd>Geht sie von selbst in die Werkstatt, wenn der Roboter sagt, was ihm fehlt?</dd></dl>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="num">3</div>
+    <div>
+      <h3>Klang und Stimme</h3>
+      <p class="meta"><b>2 Abende.</b> Modell: Fable 5.2 für den Sequencer, sonst Opus 5.5.</p>
+<pre class="prompt" id="p3"><button class="copy" data-copy="p3">Kopieren</button>Baue src/audio: einen kleinen Synthesizer auf der Web Audio API (Oszillatoren,
+Rauschen, Hüllkurven, Filter) mit Effekten für Tippen, Schritt, Stopp, Gießen,
+Aufheben, Ablegen, Hüpfen und Geschafft. Dann einen Musik-Sequencer mit
+Lookahead-Scheduling, der Muster aus Noten-Strings spielt. Komponiere je Welt eine
+leise, fröhliche Schleife in Pentatonik. Musik und Effekte getrennt regelbar.
+Baue einen Vorlese-Dienst auf der Web Speech API: deutsche Stimme bevorzugen,
+Warteschlange, Abbrechen, Musik beim Vorlesen leiser. Jeder Spieltext bekommt einen
+Vorlesen-Knopf. Auf iOS Ton erst nach dem ersten Tippen starten.</pre>
+      <dl><dt>Fertig, wenn</dt><dd>keine Audiodatei im Repository liegt und die Musik zehn Minuten ohne Knacken läuft.</dd>
+      <dt>Testfrage</dt><dd>Welche Geräusche mag sie, welche nerven nach fünf Minuten?</dd></dl>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="num">4</div>
+    <div>
+      <h3>Weltkarte, Belohnungen und Schleifen</h3>
+      <p class="meta"><b>3–4 Abende.</b> Modell: Fable 5.2 für Schleifen und Löser, sonst Opus 5.5.</p>
+<pre class="prompt" id="p4"><button class="copy" data-copy="p4">Kopieren</button>Baue die Weltkarte mit den Welten 1 bis 3 als Pfad mit Level-Punkten.
+Sterne: einer fürs Lösen, ein Bonus-Stern für höchstens N Karten. Zahnräder als
+Belohnung, dafür Kostüme im Kostümschrank: Blumenkranz, Hasenohren, Zauberhut,
+Krone, Einhorn-Horn und eine Wichtelmütze, die nur im Dezember erscheint.
+Füge den Marienkäfer Mira als Hilfe in Stufen hinzu (nach 2 Fehlversuchen Stelle
+zeigen, nach 4 erste Karte legen). Erweitere den Interpreter um die Karte
+„Wiederhole n×“ als Behälter, in den man Karten legt.
+Schreibe einen Löser (Breitensuche über Roboterzustände), der für jedes Level die
+kürzeste Lösung findet. Der Build schlägt fehl, wenn ein Level unlösbar ist.
+Lege die Level 3-1 bis 3-3 an.</pre>
+      <dl><dt>Fertig, wenn</dt><dd>15 Level vom Löser geprüft sind und der Fortschritt nach dem Neuladen erhalten bleibt.</dd>
+      <dt>Testfrage</dt><dd>Merkt sie, dass die Wiederhole-Karte ihr Arbeit spart?</dd></dl>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="num">5</div>
+    <div>
+      <h3>Feinschliff fürs Tablet</h3>
+      <p class="meta"><b>2 Abende.</b> Modell: Opus 5.5, zum Abschluss ein Review mit Fable 5.2.</p>
+<pre class="prompt" id="p5"><button class="copy" data-copy="p5">Kopieren</button>Mach das Spiel zu einer installierbaren PWA: Manifest, Service Worker, offline
+spielbar, Vollbild im Querformat. Füge einen Elternbereich hinter einer kleinen
+Rechenaufgabe hinzu: bis zu drei Spielerprofile, Fortschritt ansehen, Level
+freischalten, Stimme, Lautstärke und Vorlese-Tempo wählen. Prüfe Tastaturbedienung,
+Kontraste und die Einstellung für reduzierte Bewegung. Optimiere die Animationen
+für ein älteres iPad. Mach zum Schluss ein Review des ganzen Projekts und liste
+Risiken und Aufräumarbeiten auf.</pre>
+      <dl><dt>Fertig, wenn</dt><dd>das Spiel über „Zum Home-Bildschirm“ auf ihrem Tablet liegt und im Flugmodus läuft.</dd></dl>
+    </div>
+  </div>
+
+  <div class="milestone"><b>Version 1.0 für zu Hause:</b> nach etwa 12 bis 15 Abenden. 15 Level, Werkstatt mit sechs Teilen, sechs Kostüme, Musik, Stimme, offline auf dem Tablet.</div>
+
+  <div class="phase">
+    <div class="num">6</div>
+    <div>
+      <h3>Mehr Welten und ein Level-Editor</h3>
+      <p class="meta"><b>Fortlaufend.</b> Modell: Opus 5.5, für Wenn-Karten und Zaubersprüche Fable 5.2.</p>
+<pre class="prompt" id="p6"><button class="copy" data-copy="p6">Kopieren</button>Erweitere den Interpreter um Wenn-Karten mit dem Farbauge (Welt 4, Feenteich) und um
+Zaubersprüche: eigene Karten, die aus anderen Karten bestehen (Welt 5,
+Drachenschloss). Baue einen Level-Editor als eigenen Bildschirm: Kacheln setzen,
+Ziele festlegen, sofort ausprobieren. Der Löser zeigt an, ob das Level lösbar ist.
+Der Editor muss so einfach sein, dass ihn ein Kind mit Tippen bedienen kann.</pre>
+      <dl><dt>Idee</dt><dd>Den Editor nutzt auch deine Tochter: „Bau ein Level für Papa.“ Dann programmiert sie nicht nur den Roboter, sondern ein Stück vom Spiel selbst.</dd></dl>
+    </div>
+  </div>
+
+  <div class="phase">
+    <div class="num">7</div>
+    <div>
+      <h3>Öffentlich mit Konten</h3>
+      <p class="meta"><b>Wenn du so weit bist.</b> Modell: Opus 5.5.</p>
+<pre class="prompt" id="p7"><button class="copy" data-copy="p7">Kopieren</button>Füge Cloud-Speicher hinzu: Eltern-Konto per Magic Link mit Supabase (Region
+Frankfurt), Kinderprofile nur mit Spitzname und Avatar, Row Level Security, keine
+weiteren personenbezogenen Daten. Synchronisiere über die bestehende
+SaveService-Schnittstelle, lokales Spielen bleibt ohne Konto möglich.
+Kein Tracking, alle Schriften selbst gehostet. Lege Seiten für Impressum und
+Datenschutz als Vorlage an, die ich rechtlich prüfen lasse.</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÖFFENTLICH ============ -->
+<section id="oeffentlich">
+  <h2>Später öffentlich: was dazukommt</h2>
+  <ul>
+    <li><b>Konten nur für Eltern.</b> Für Online-Dienste, die sich direkt an Kinder unter 16 richten, verlangt die DSGVO (Art. 8) die Einwilligung der Eltern. Am einfachsten: Eltern legen das Konto an, Kinder bekommen Profile ohne echte Namen.</li>
+    <li><b>Datensparsam bleiben.</b> Kein Tracking, keine Werbung, keine extern geladenen Schriften. Google Fonts direkt einzubinden hat in Deutschland schon zu Abmahnungen geführt – also selbst hosten.</li>
+    <li><b>Pflichtseiten.</b> Impressum und Datenschutzerklärung, Verträge zur Auftragsverarbeitung mit Vercel und Supabase, Daten in der EU.</li>
+    <li><b>Kosten.</b> Der kostenlose Hobby-Tarif von Vercel ist für private, nicht-kommerzielle Projekte gedacht. Für eine öffentliche oder kommerzielle Version den Pro-Tarif prüfen. Supabase hat einen kostenlosen Einstieg.</li>
+    <li><b>Geteilte Level.</b> Wenn Kinder Level teilen sollen: nur aus vorgegebenen Bausteinen, ohne freien Text. Dann braucht es kaum Moderation.</li>
+    <li><b>Mehr Sprachen.</b> Alle Texte liegen von Anfang an in einer Textdatei. Englisch ist dann eine Übersetzung, kein Umbau.</li>
+  </ul>
+  <p class="small muted">Ich bin kein Anwalt. Lass Datenschutz und Impressum vor dem Start prüfen.</p>
+</section>
+
+<!-- ============ TIPPS ============ -->
+<section id="tipps">
+  <h2>Tipps und Stolpersteine</h2>
+  <ul>
+    <li><b>Spielt vorher „Roboter“ im Wohnzimmer.</b> Du bist der Roboter, sie legt Pfeilkarten aus Papier und du führst sie stur aus – auch die falschen. Danach versteht sie das Spiel sofort.</li>
+    <li><b>Früh testen.</b> Nach Etappe 1, nicht erst am Ende. Zuschauen, nicht helfen. Wo sie stockt, ist das Spiel noch nicht klar genug.</li>
+    <li><b>Lass sie mitgestalten.</b> Den Namen des Roboters, die Lieblingsfarbe, ein Level auf Karopapier, das du mit Claude Code einbaust. Sie sieht dann, dass auch ihr Spiel „programmiert“ wurde – vielleicht schaut sie dir dabei über die Schulter.</li>
+    <li><b>Ihre eigenen Bilder.</b> Eine spätere Idee: ein Mal-Modus im Spiel, in dem sie eigene Aufkleber für den Roboter zeichnet. Auch der wird komplett von Claude Code gebaut.</li>
+    <li><b>Stimme auf ihrem Gerät testen.</b> Browser-Stimmen klingen je nach Gerät sehr verschieden.</li>
+    <li><b>Umfang begrenzen.</b> Neue Ideen in docs/ideen.md sammeln. Erst wenn Version 1.0 läuft, kommen neue Welten.</li>
+    <li><b>Kurze Sitzungen.</b> Drei Level und dann eine Pause tun mehr als ein langer Nachmittag.</li>
+  </ul>
+</section>
+
+<footer>
+  <p><b>Quellen zur Modellwahl</b> (Stand Dezember 2026):
+  <a href="https://claudefa.st/blog/models/claude-fable-5-2-vs-opus-5-5">claudefa.st – Fable 5.2 vs. Opus 5.5</a>,
+  <a href="https://mpgone.com/fable-5-2-vs-opus-5-5/">mpgone – Tested and Priced</a>,
+  <a href="https://thenewstack.io/claude-fable-5-2-vs-opus-5-5/">The New Stack – Same scores at almost 4x the cost</a>,
+  <a href="https://www.vibecodingacademy.ai/blog/claude-fable-5-2-vs-opus-5-5-claude-code">Vibe Coding Academy – Fable 5.2 vs. Opus 5.5 in Claude Code</a>,
+  <a href="https://www.datacamp.com/tutorial/claude-fable-in-claude-code">DataCamp – Fable 5 in Claude Code</a>.
+  Claude Code: <a href="https://docs.claude.com/en/docs/claude-code/overview">docs.claude.com</a>.</p>
+  <p>Alle Illustrationen, Geräusche und Musikstücke auf dieser Seite sind mit Code erzeugt.</p>
+</footer>
+</main>
+</div>
+<script>
+/* ================= Zeichnungen (alles SVG aus Code) ================= */
+const INK = '#2B2D42';
+const METAL = '#A7B0C2';
+const BODY = { minze:'#7FD8C8', himmel:'#8FD0F0', flieder:'#C9B6F7', sonne:'#FFD866', rosa:'#FFA9C9' };
+const COLOR_NAMES = { minze:'Minze', himmel:'Himmel', flieder:'Flieder', sonne:'Sonne', rosa:'Rosa' };
+const S = `stroke="${INK}" stroke-width="4" stroke-linejoin="round"`;
+const S3 = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+
+function tube(d, w = 13, inner = METAL) {
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${inner}" stroke-width="${w - 6}" stroke-linecap="round"/>`;
+}
+function star(cx, cy, r, fill = '#FFCB47', stroke = true) {
+  let p = '';
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r;
+    p += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1);
+  }
+  return `<path d="${p}Z" fill="${fill}" ${stroke ? `stroke="${INK}" stroke-width="2" stroke-linejoin="round"` : ''}/>`;
+}
+
+function drivePart(id) {
+  switch (id) {
+    case 'ketten':
+      return `<rect x="44" y="162" width="112" height="40" rx="20" fill="#3A3F58" ${S}/><rect x="50" y="167" width="100" height="30" rx="15" fill="none" stroke="#7A819E" stroke-width="3" stroke-dasharray="5 6"/>` +
+        [66, 100, 134].map(cx => `<circle cx="${cx}" cy="182" r="9" fill="#D5DBE6" ${S3}/>`).join('');
+    case 'federn':
+      return `<rect x="60" y="156" width="80" height="10" rx="5" fill="${METAL}" ${S3}/>` +
+        [78, 122].map(x => `<polyline points="${x},166 ${x - 9},172 ${x + 9},178 ${x - 9},184 ${x + 9},190 ${x},195" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="${x}" cy="200" rx="17" ry="6" fill="${METAL}" ${S3}/>`).join('');
+    default:
+      return `<rect x="62" y="156" width="76" height="12" rx="6" fill="${METAL}" ${S3}/>` +
+        [72, 128].map(cx => `<circle cx="${cx}" cy="182" r="20" fill="#3A3F58" ${S}/><circle cx="${cx}" cy="182" r="8" fill="#D5DBE6" ${S3}/>`).join('');
+  }
+}
+
+function toolPart(id) {
+  const arm = tube('M140 112 Q160 116 164 136');
+  let t;
+  switch (id) {
+    case 'greifzange':
+      t = ['M158 140 q-11 12 0 25', 'M170 140 q11 12 0 25'].map(d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${METAL}" stroke-width="3" stroke-linecap="round"/>`).join('') +
+        `<circle cx="164" cy="138" r="7" fill="${METAL}" ${S3}/>`; break;
+    case 'giesskanne':
+      t = `<path d="M156 141 q10 -15 20 0" fill="none" stroke="${INK}" stroke-width="4"/>` +
+        `<path d="M178 152 L194 137" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M178 152 L194 137" stroke="#7CCBEA" stroke-width="2.5" stroke-linecap="round"/>` +
+        `<circle cx="196" cy="135" r="5" fill="#7CCBEA" ${S3}/><rect x="150" y="140" width="30" height="27" rx="7" fill="#7CCBEA" ${S}/><path d="M156 150 h17" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>`; break;
+    case 'schaufel':
+      t = `<path d="M164 138 L177 168" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M164 138 L177 168" stroke="#C8925F" stroke-width="4" stroke-linecap="round"/>` +
+        `<path d="M166 166 L188 158 L194 178 Q184 190 172 184 Z" fill="#D5DBE6" ${S3}/>`; break;
+    case 'magnet':
+      t = `<path d="M152 141 v9 a12 12 0 0 0 24 0 v-9" fill="none" stroke="${INK}" stroke-width="14"/><path d="M152 141 v9 a12 12 0 0 0 24 0 v-9" fill="none" stroke="#E5484D" stroke-width="8"/>` +
+        `<rect x="146" y="134" width="12" height="8" fill="#EEF1F6" ${S3}/><rect x="170" y="134" width="12" height="8" fill="#EEF1F6" ${S3}/>`; break;
+    default:
+      t = `<circle cx="164" cy="140" r="9" fill="${METAL}" ${S3}/>`;
+  }
+  return arm + t;
+}
+
+function backPart(id) {
+  switch (id) {
+    case 'fluegel': {
+      const w = (cx, cy, rx, ry, rot) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${cx} ${cy})" fill="#CDEFFF" fill-opacity=".88" ${S3}/>`;
+      return w(46, 96, 40, 15, -22) + w(154, 96, 40, 15, 22) + w(52, 125, 30, 11, 14) + w(148, 125, 30, 11, -14) +
+        `<path d="M18 108 Q46 96 74 92 M182 108 Q154 96 126 92" stroke="#7CCBEA" stroke-width="2" fill="none"/>`;
+    }
+    case 'laterne':
+      return `<circle cx="176" cy="84" r="25" fill="#FFE48A" opacity=".45"/>` + tube('M132 102 L176 58', 9) +
+        `<path d="M176 58 v8" stroke="${INK}" stroke-width="3"/><path d="M165 70 h22 l-4 -6 h-14 z" fill="${INK}"/>` +
+        `<rect x="166" y="70" width="20" height="26" rx="6" fill="#FFE48A" ${S3}/><ellipse cx="176" cy="84" rx="4" ry="6" fill="#FF9F43"/>`;
+    case 'rucksack':
+      return `<rect x="38" y="100" width="36" height="56" rx="11" fill="#6CC070" ${S}/><rect x="42" y="122" width="22" height="17" rx="5" fill="#57A85C" ${S3}/>`;
+    default: return '';
+  }
+}
+
+function hatPart(id) {
+  switch (id) {
+    case 'zauberhut':
+      return `<path d="M66 32 L104 -24 L134 32 Z" fill="#6A4FD0" ${S}/><ellipse cx="100" cy="32" rx="50" ry="9" fill="#6A4FD0" ${S}/>` + star(98, 4, 7) + star(114, 18, 5) + star(86, 22, 4);
+    case 'krone':
+      return `<path d="M64 32 L64 2 L82 16 L100 -6 L118 16 L136 2 L136 32 Z" fill="#FFCB47" ${S}/><circle cx="100" cy="20" r="5" fill="#FF86B0" ${S3}/><circle cx="78" cy="24" r="3.5" fill="#7CCBEA"/><circle cx="122" cy="24" r="3.5" fill="#7CCBEA"/>`;
+    case 'blumenkranz': {
+      let s = '';
+      const cols = ['#FF86B0', '#FFFFFF', '#C9B6F7', '#FFCB47', '#FF86B0', '#FFFFFF', '#C9B6F7'];
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI + (i + 0.5) * Math.PI / 7, x = 100 + 54 * Math.cos(a), y = 34 + 16 * Math.sin(a);
+        s += `<ellipse cx="${(x + 6).toFixed(1)}" cy="${(y + 4).toFixed(1)}" rx="6" ry="3" fill="#6CC070" ${S3.replace('3"', '1.5"')}/>`;
+        for (let k = 0; k < 5; k++) { const b = k * 2 * Math.PI / 5; s += `<circle cx="${(x + 5.5 * Math.cos(b)).toFixed(1)}" cy="${(y + 5.5 * Math.sin(b)).toFixed(1)}" r="4.6" fill="${cols[i]}" stroke="${INK}" stroke-width="1.6"/>`; }
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#FFCB47" stroke="${INK}" stroke-width="1.4"/>`;
+      }
+      return s;
+    }
+    case 'hasenohren':
+      return [[80, -12], [120, 12]].map(([x, r]) => `<g transform="rotate(${r} ${x} 22)"><ellipse cx="${x}" cy="-2" rx="11" ry="30" fill="#fff" ${S}/><ellipse cx="${x}" cy="0" rx="5" ry="20" fill="#FFB8CF"/></g>`).join('');
+    case 'einhorn':
+      return `<path d="M89 30 L100 -26 L111 30 Z" fill="#FFE48A" ${S}/><path d="M92 18 L108 12 M94 6 L106 1 M96 -6 L104 -10" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>` +
+        `<circle cx="84" cy="30" r="5" fill="#FF86B0" ${S3}/><circle cx="116" cy="30" r="5" fill="#C9B6F7" ${S3}/>`;
+    case 'wichtelmuetze':
+      return `<path d="M60 34 Q74 -14 126 -18 Q150 -20 158 -6 Q140 -6 136 8 Q138 22 142 34 Z" fill="#E5484D" ${S}/><circle cx="159" cy="-7" r="9" fill="#fff" ${S3}/><rect x="52" y="24" width="96" height="16" rx="8" fill="#fff" ${S3}/>`;
+    case 'farbauge':
+      return `<line x1="100" y1="27" x2="100" y2="8" stroke="${INK}" stroke-width="4"/><circle cx="100" cy="0" r="12" fill="#fff" ${S3}/><circle cx="100" cy="0" r="7" fill="#FF86B0"/><circle cx="100" cy="0" r="4.5" fill="#7CCBEA"/><circle cx="100" cy="0" r="2" fill="${INK}"/>`;
+    default: return '';
+  }
+}
+
+function face(mood = 'happy', lx = 0, ly = 0) {
+  const C = '#7FF0E0';
+  let eyes, mouth;
+  if (mood === 'confused') {
+    eyes = `<path d="M${77 + lx} ${58 + ly} h14 M${110 + lx} ${55 + ly} l14 6" stroke="${C}" stroke-width="5" stroke-linecap="round"/>`;
+    mouth = `<path d="M86 74 q5 -5 10 0 t10 0 t10 0" stroke="${C}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  } else if (mood === 'wow') {
+    eyes = [84, 116].map(x => `<circle cx="${x + lx}" cy="${57 + ly}" r="9" fill="${C}"/><circle cx="${x + lx + 3}" cy="${54 + ly}" r="3" fill="#fff"/>`).join('');
+    mouth = `<ellipse cx="100" cy="75" rx="6" ry="5" fill="${C}"/>`;
+  } else {
+    eyes = [78, 110].map(x => `<rect x="${x + lx}" y="${49 + ly}" width="12" height="17" rx="6" fill="${C}"/><circle cx="${x + lx + 8}" cy="${53 + ly}" r="2.4" fill="#fff"/>`).join('');
+    mouth = `<path d="M88 71 Q100 80 112 71" stroke="${C}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  }
+  return `<rect x="62" y="38" width="76" height="46" rx="14" fill="#24304F"/>${eyes}${mouth}`;
+}
+
+function robot(o = {}) {
+  const c = o.bodyColor || BODY[o.color || 'minze'];
+  const hasHat = o.hat && o.hat !== 'keins';
+  const head = o.head === 'farbauge';
+  return `<g>
+  ${backPart(o.back)}
+  ${drivePart(o.drive)}
+  ${tube('M60 112 Q40 116 36 136')}<circle cx="36" cy="140" r="9" fill="${METAL}" ${S3}/>
+  <rect x="90" y="86" width="20" height="14" fill="${METAL}" ${S3}/>
+  <rect x="58" y="96" width="84" height="66" rx="18" fill="${c}" ${S}/>
+  <rect x="80" y="110" width="40" height="30" rx="9" fill="#fff" fill-opacity=".55" ${S3}/>
+  <circle cx="100" cy="125" r="7" fill="#FFCB47" ${S3}/>
+  ${toolPart(o.tool)}
+  ${hasHat || head ? '' : `<line x1="100" y1="27" x2="100" y2="10" stroke="${INK}" stroke-width="4"/><circle cx="100" cy="9" r="7" fill="#FFCB47" ${S3}/>`}
+  ${head && !hasHat ? hatPart('farbauge') : ''}
+  <circle cx="47" cy="60" r="8" fill="${METAL}" ${S3}/><circle cx="153" cy="60" r="8" fill="${METAL}" ${S3}/>
+  <rect x="48" y="26" width="104" height="68" rx="24" fill="${c}" ${S}/>
+  ${face(o.mood, o.lx || 0, o.ly || 0)}
+  <circle cx="71" cy="77" r="4" fill="#FF86B0" opacity=".85"/><circle cx="129" cy="77" r="4" fill="#FF86B0" opacity=".85"/>
+  ${hasHat ? hatPart(o.hat) : ''}
+</g>`;
+}
+function robotSVG(o = {}, label = 'Roboter') {
+  return `<svg viewBox="-4 -32 212 242" role="img" aria-label="${label}">${o.defs || ''}<g ${o.filter ? `filter="url(#${o.filter})"` : ''}>${robot(o)}</g></svg>`;
+}
+
+/* Pixel-Variante */
+function pixelRobot() {
+  const map = [
+    '       YY       ',
+    '       KK       ',
+    '  KKKKKKKKKKKK  ',
+    ' KMMMMMMMMMMMMK ',
+    ' KMDDDDDDDDDDMK ',
+    ' KMDCCDDDDCCDMK ',
+    ' KMDCCDDDDCCDMK ',
+    ' KMDDDCCCCDDDMK ',
+    ' KMMMMMMMMMMMMK ',
+    '  KKKKKKKKKKKK  ',
+    '   KMMMMMMMMK   ',
+    'GGKMMWWYYWWMMKGG',
+    'G  KMMWWWWMMK  G',
+    '   KMMMMMMMMK   ',
+    '  KKKKKKKKKKKK  ',
+    '  KBBK    KBBK  ',
+    '  KBBK    KBBK  ',
+    '   KK      KK   '];
+  const col = { K: INK, M: '#7FD8C8', D: '#24304F', C: '#7FF0E0', Y: '#FFCB47', W: '#E9FBF7', G: METAL, B: '#3A3F58' };
+  let r = '';
+  map.forEach((row, y) => [...row].forEach((ch, x) => { if (col[ch]) r += `<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[ch]}"/>`; }));
+  return `<svg viewBox="-1 -1 18 20" shape-rendering="crispEdges" role="img" aria-label="Roboter im Pixel-Stil">${r}</svg>`;
+}
+
+/* Figuren */
+function mira() {
+  return `<svg viewBox="0 0 150 140" role="img" aria-label="Marienkäfer Mira">
+  <path d="M60 36 Q52 18 44 12" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="43" cy="11" r="6" fill="#FF86B0" ${S3}/>
+  <path d="M78 36 Q86 18 94 12" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="95" cy="11" r="6" fill="#FF86B0" ${S3}/>
+  <ellipse cx="69" cy="88" rx="40" ry="36" fill="#E5484D" ${S}/>
+  <path d="M69 56 V123" stroke="${INK}" stroke-width="3"/>
+  ${[[50, 76, 7], [88, 76, 7], [52, 102, 6], [86, 102, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`).join('')}
+  <circle cx="69" cy="46" r="20" fill="${INK}"/>
+  <circle cx="61" cy="43" r="7" fill="#fff"/><circle cx="77" cy="43" r="7" fill="#fff"/>
+  <circle cx="62" cy="44" r="3.5" fill="${INK}"/><circle cx="78" cy="44" r="3.5" fill="${INK}"/>
+  <path d="M62 54 Q69 59 76 54" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M120 120 L134 134" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M120 120 L134 134" stroke="#C8925F" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="110" cy="108" r="15" fill="#CDEFFF" fill-opacity=".8" ${S}/><path d="M103 102 q4 -4 9 -3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>`;
+}
+function ottilie() {
+  return `<svg viewBox="0 0 160 190" role="img" aria-label="Eule Ottilie">
+  <path d="M36 62 L36 22 L64 46 Z" fill="#9A7BD0" ${S}/><path d="M124 62 L124 22 L96 46 Z" fill="#9A7BD0" ${S}/>
+  <ellipse cx="34" cy="118" rx="14" ry="36" transform="rotate(12 34 118)" fill="#8466C2" ${S}/>
+  <ellipse cx="126" cy="118" rx="14" ry="36" transform="rotate(-12 126 118)" fill="#8466C2" ${S}/>
+  <ellipse cx="80" cy="108" rx="54" ry="66" fill="#9A7BD0" ${S}/>
+  <ellipse cx="80" cy="130" rx="33" ry="40" fill="#EDE5FD"/>
+  ${[118, 132, 146].map(y => `<path d="M68 ${y} l4 5 l4 -5 M84 ${y} l4 5 l4 -5" stroke="#B9A6E6" stroke-width="2.5" fill="none" stroke-linecap="round"/>`).join('')}
+  <circle cx="58" cy="78" r="19" fill="#fff" ${S3}/><circle cx="102" cy="78" r="19" fill="#fff" ${S3}/>
+  <circle cx="60" cy="80" r="9" fill="${INK}"/><circle cx="104" cy="80" r="9" fill="${INK}"/>
+  <circle cx="63" cy="76" r="3" fill="#fff"/><circle cx="107" cy="76" r="3" fill="#fff"/>
+  <circle cx="58" cy="78" r="23" fill="none" stroke="#FFCB47" stroke-width="4"/><circle cx="102" cy="78" r="23" fill="none" stroke="#FFCB47" stroke-width="4"/>
+  <path d="M78 76 h4" stroke="#FFCB47" stroke-width="4"/>
+  <path d="M73 96 L87 96 L80 110 Z" fill="#FFCB47" ${S3}/>
+  <path d="M80 42 C70 30 72 18 84 14 C90 24 88 36 80 42 Z" fill="#6CC070" ${S3}/>
+  <path d="M60 172 l-6 8 M66 172 v10 M72 172 l6 8 M88 172 l-6 8 M94 172 v10 M100 172 l6 8" stroke="#E0A92E" stroke-width="5" stroke-linecap="round"/>
+</svg>`;
+}
+
+/* Kacheln: Inhalt für viewBox 0 0 100 100 */
+function grass(x = 0, y = 0) {
+  const f = (x + y) % 2 ? '#A2D688' : '#AEDF94';
+  const blades = (x + y) % 2 ? 'M18 78 l4 -10 l4 10 M64 30 l3 -8 l3 8 M78 84 l3 -9 l3 9' : 'M28 26 l3 -8 l3 8 M70 66 l4 -10 l4 10 M16 58 l3 -7 l3 7';
+  return `<rect width="100" height="100" fill="${f}"/><path d="${blades}" stroke="#7DBE67" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function water(x = 0, y = 0) {
+  return `<rect width="100" height="100" fill="${(x + y) % 2 ? '#7CCBEA' : '#86D1EE'}"/><path d="M12 34 q10 -7 20 0 t20 0 M48 70 q10 -7 20 0 t20 0" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/>`;
+}
+const TILE = {
+  gras: (x, y) => grass(x, y),
+  stein: (x, y) => grass(x, y) + `<path d="M20 74 Q14 46 40 36 Q62 24 78 44 Q90 60 80 76 Z" fill="#B7BECB" ${S}/><path d="M34 50 q8 -8 18 -8" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>`,
+  hecke: (x, y) => grass(x, y) + `<g ${S}><circle cx="30" cy="62" r="22" fill="#4F9A5E"/><circle cx="70" cy="62" r="22" fill="#4F9A5E"/><circle cx="50" cy="40" r="24" fill="#5BAA6A"/></g><circle cx="40" cy="38" r="4" fill="#FF86B0"/><circle cx="64" cy="56" r="4" fill="#FF86B0"/><circle cx="28" cy="64" r="4" fill="#FFCB47"/>`,
+  wasser: (x, y) => water(x, y),
+  seerose: (x, y) => water(x, y) + `<path d="M50 52 L76.5 37.9 A30 30 0 1 0 79.3 58.2 Z" fill="#6CC070" ${S3}/>` + [0, 72, 144, 216, 288].map(a => `<ellipse cx="46" cy="${50 - 9}" rx="5" ry="10" transform="rotate(${a} 46 50)" fill="#FFB3CD" stroke="${INK}" stroke-width="1.8"/>`).join('') + `<circle cx="46" cy="50" r="5" fill="#FFCB47" stroke="${INK}" stroke-width="1.8"/>`,
+  matsch: () => `<rect width="100" height="100" fill="#A47552"/><g fill="#8A5F40"><ellipse cx="30" cy="30" rx="14" ry="8"/><ellipse cx="70" cy="66" rx="18" ry="9"/><ellipse cx="24" cy="76" rx="8" ry="5"/></g><ellipse cx="66" cy="28" rx="10" ry="5" fill="#C29470"/>`,
+  pilz: (x, y) => grass(x, y) + `<rect x="42" y="52" width="16" height="26" rx="6" fill="#FFF7E8" ${S3}/><path d="M18 56 Q50 10 82 56 Z" fill="#E5484D" ${S}/><circle cx="38" cy="40" r="5" fill="#fff"/><circle cx="60" cy="34" r="6" fill="#fff"/><circle cx="66" cy="48" r="4" fill="#fff"/>`,
+  laterne: (x, y) => grass(x, y) + `<circle cx="50" cy="36" r="24" fill="#FFE48A" opacity=".55"/><path d="M50 88 V50" stroke="${INK}" stroke-width="5"/><rect x="38" y="24" width="24" height="28" rx="6" fill="#FFE48A" ${S3}/><path d="M36 24 h28 l-5 -7 h-18 z" fill="${INK}"/><ellipse cx="50" cy="38" rx="4" ry="6" fill="#FF9F43"/>`,
+  farbe_rot: () => `<rect width="100" height="100" fill="#FFB3CD"/><rect x="14" y="14" width="72" height="72" rx="14" fill="#FF86B0" ${S3}/><circle cx="50" cy="50" r="14" fill="#fff" ${S3}/>`,
+  farbe_blau: () => `<rect width="100" height="100" fill="#BFE6F5"/><rect x="14" y="14" width="72" height="72" rx="14" fill="#7CCBEA" ${S3}/><path d="M50 34 L66 62 H34 Z" fill="#fff" ${S3}/>`
+};
+function flower(ok) {
+  if (ok) return `<path d="M50 88 V50" stroke="#3E7D5A" stroke-width="5"/><path d="M50 72 q14 -14 22 -6 q-10 12 -22 6" fill="#6CC070" ${S3}/>` +
+    [0, 72, 144, 216, 288].map(a => `<ellipse cx="50" cy="26" rx="10" ry="15" transform="rotate(${a} 50 40)" fill="#FF86B0" ${S3}/>`).join('') +
+    `<circle cx="50" cy="40" r="9" fill="#FFCB47" ${S3}/>` + star(80, 20, 7, '#FFF4B0') + star(22, 30, 5, '#FFF4B0');
+  return `<path d="M50 88 Q50 56 64 46" stroke="#6E9A62" stroke-width="5" fill="none"/><path d="M50 74 q-14 -6 -18 2 q10 6 18 -2" fill="#8DB57E" ${S3}/>` +
+    [0, 72, 144, 216, 288].map(a => `<ellipse cx="66" cy="42" rx="6" ry="10" transform="rotate(${a + 20} 66 50)" fill="#D9A7B8" ${S3}/>`).join('') +
+    `<circle cx="66" cy="50" r="6" fill="#C9B06A" ${S3}/>`;
+}
+function carrot(x = 0, y = 0, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M44 34 q-6 -16 -2 -22 M50 34 q0 -18 6 -24 M56 34 q8 -14 14 -16" stroke="#3E7D5A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M36 36 Q50 28 64 36 L52 86 Q50 90 48 86 Z" fill="#FF9F43" ${S3}/><path d="M42 50 h8 M46 64 h8" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/></g>`;
+}
+function burrow(fed) {
+  const hole = `<ellipse cx="50" cy="74" rx="34" ry="14" fill="#8A5F40" ${S3}/><ellipse cx="50" cy="76" rx="24" ry="8" fill="#4A3426"/>`;
+  if (!fed) return hole + `<g><ellipse cx="40" cy="56" rx="7" ry="18" fill="#fff" ${S3}/><ellipse cx="60" cy="56" rx="7" ry="18" fill="#fff" ${S3}/><ellipse cx="40" cy="58" rx="3" ry="11" fill="#FFB8CF"/><ellipse cx="60" cy="58" rx="3" ry="11" fill="#FFB8CF"/></g>`;
+  return hole + `<ellipse cx="40" cy="22" rx="7" ry="17" fill="#fff" ${S3}/><ellipse cx="60" cy="22" rx="7" ry="17" fill="#fff" ${S3}/><circle cx="50" cy="52" r="20" fill="#fff" ${S3}/><circle cx="43" cy="49" r="3" fill="${INK}"/><circle cx="57" cy="49" r="3" fill="${INK}"/><ellipse cx="50" cy="56" rx="3" ry="2" fill="#FF86B0"/><path d="M44 61 q6 4 12 0" stroke="${INK}" stroke-width="2" fill="none"/>` +
+    `<path d="M78 22 c-4 -8 -14 -4 -10 4 l10 10 l10 -10 c4 -8 -6 -12 -10 -4z" fill="#FF86B0" stroke="${INK}" stroke-width="2"/>`;
+}
+const tileSVG = (inner, label = '') => `<svg viewBox="0 0 100 100" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${inner}</svg>`;
+
+/* Karten-Symbole, viewBox 0 0 48 48 */
+function cmdIcon(id) {
+  const arrow = rot => `<g transform="rotate(${rot} 24 24)"><path d="M9 24 H35 M26 14 L37 24 L26 34" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  switch (id) {
+    case 'rechts': return arrow(0);
+    case 'runter': return arrow(90);
+    case 'links': return arrow(180);
+    case 'hoch': return arrow(-90);
+    case 'huepfen': return `<path d="M7 38 Q24 0 39 36" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M31 31 L39 37 L42 27" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'giessen': return `<path d="M24 6 C16 19 11 25 11 31 a13 13 0 0 0 26 0 C37 25 32 19 24 6Z" fill="#7CCBEA" stroke="${INK}" stroke-width="3.5"/><path d="M17 31 a7 7 0 0 0 6 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    case 'aufheben': return `<circle cx="24" cy="32" r="8" fill="#FF9F43" stroke="${INK}" stroke-width="3"/><path d="M12 26 q-4 10 4 16 M36 26 q4 10 -4 16" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M24 18 V4 M17 10 L24 3 L31 10" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'ablegen': return `<path d="M8 40 H40" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="31" r="7" fill="#FF9F43" stroke="${INK}" stroke-width="3"/><path d="M24 3 V17 M17 11 L24 18 L31 11" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'leuchten': return `<circle cx="24" cy="21" r="12" fill="#FFE48A" stroke="${INK}" stroke-width="3.5"/><path d="M19 34 h10 M20 40 h8" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M24 2 v3 M6 21 h3 M39 21 h3 M11 8 l2 2 M37 8 l-2 2" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+    case 'graben': return `<path d="M30 6 L22 26" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M14 22 L30 28 L26 40 Q16 44 10 36 Z" fill="#D5DBE6" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    case 'anziehen': return `<path d="M14 10 v14 a10 10 0 0 0 20 0 v-14" fill="none" stroke="${INK}" stroke-width="11"/><path d="M14 10 v14 a10 10 0 0 0 20 0 v-14" fill="none" stroke="#E5484D" stroke-width="5"/><path d="M8 8 h12 M28 8 h12" stroke="${INK}" stroke-width="3"/>`;
+    case 'wiederhole': return `<path d="M36 18 A13 13 0 1 0 37 30" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M29 15 L37 18 L38 9" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'wenn': return `<path d="M4 24 Q24 6 44 24 Q24 42 4 24Z" fill="#fff" stroke="${INK}" stroke-width="3.5"/><circle cx="24" cy="24" r="8" fill="#FF86B0" stroke="${INK}" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="${INK}"/>`;
+    case 'zauber': return star(24, 24, 18, '#FFE48A').replace('stroke-width="2"', 'stroke-width="3.5"') + `<circle cx="38" cy="8" r="2.5" fill="${INK}"/><circle cx="8" cy="40" r="2" fill="${INK}"/>`;
+    default: return '';
+  }
+}
+const iconSVG = (id, label) => `<svg viewBox="0 0 48 48" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${cmdIcon(id)}</svg>`;
+const speakerIcon = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 h4 l5 -4 v14 l-5 -4 h-4 z" fill="${INK}"/><path d="M15.5 8.5 a5 5 0 0 1 0 7 M18 6 a8.5 8.5 0 0 1 0 12" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ================= Welten, Mockups, Diagramme ================= */
+function worldScene(id) {
+  const v = inner => `<svg viewBox="0 0 260 160" role="img" aria-label="Welt-Skizze">${inner}</svg>`;
+  switch (id) {
+    case 'wiese': return v(`<rect width="260" height="160" fill="#CFEFFF"/><circle cx="214" cy="38" r="20" fill="#FFD866" ${S3}/>
+      <path d="M0 110 Q70 70 140 104 T260 96 V160 H0Z" fill="#A9DC8F" ${S3}/><path d="M0 132 Q90 104 180 128 T260 124 V160 H0Z" fill="#8CCB6E" ${S3}/>
+      ${[[40, 120, '#FF86B0'], [70, 112, '#FFCB47'], [190, 118, '#C9B6F7'], [220, 130, '#FF86B0']].map(([x, y, c]) => `<path d="M${x} ${y} v14" stroke="#3E7D5A" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="${INK}" stroke-width="2"/>`).join('')}
+      <path d="M120 128 Q116 112 130 108 Q144 104 148 118 Q150 128 142 130Z" fill="#B7BECB" ${S3}/>`);
+    case 'beet': return v(`<rect width="260" height="160" fill="#F6EFD9"/><path d="M0 62 H260" stroke="#C8925F" stroke-width="3"/>
+      ${[20, 60, 100, 140, 180, 220].map(x => `<path d="M${x} 40 v26" stroke="#C8925F" stroke-width="5"/>`).join('')}
+      ${[84, 112, 140].map(y => `<rect x="0" y="${y}" width="260" height="20" rx="10" fill="#A47552" stroke="${INK}" stroke-width="2.5"/>` + [30, 80, 130, 180, 230].map(x => `<path d="M${x - 5} ${y + 2} q5 -14 10 0 M${x} ${y + 2} v-12" stroke="#3E7D5A" stroke-width="3.5" fill="none" stroke-linecap="round"/>`).join('')).join('')}
+      <path d="M200 44 q2 -10 8 -12" stroke="#3E7D5A" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="188" cy="60" rx="13" ry="16" fill="#FF9F43" stroke="${INK}" stroke-width="2.5"/><ellipse cx="212" cy="60" rx="13" ry="16" fill="#FF9F43" stroke="${INK}" stroke-width="2.5"/><ellipse cx="200" cy="60" rx="12" ry="17" fill="#FFB35C" stroke="${INK}" stroke-width="2.5"/>`);
+    case 'wald': return v(`<rect width="260" height="160" fill="#24304F"/>
+      ${[[30, 150, 70], [90, 150, 90], [170, 150, 80], [230, 150, 66]].map(([x, b, h]) => `<path d="M${x} ${b - h} L${x + 30} ${b - 20} H${x - 30}Z" fill="#2F5A4A" stroke="#1A2433" stroke-width="3"/><rect x="${x - 5}" y="${b - 20}" width="10" height="20" fill="#4A3B5C"/>`).join('')}
+      <rect y="148" width="260" height="12" fill="#2F5A4A"/>
+      ${[[60, 60], [130, 40], [200, 72], [112, 96], [238, 36], [20, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#FFE48A" opacity=".3"/><circle cx="${x}" cy="${y}" r="3" fill="#FFE48A"/>`).join('')}
+      <rect x="124" y="132" width="10" height="14" rx="3" fill="#FFF7E8"/><path d="M114 134 Q129 112 144 134Z" fill="#E5484D" stroke="#1A2433" stroke-width="2.5"/>`);
+    case 'teich': return v(`<rect width="260" height="160" fill="#E6F4FF"/><ellipse cx="130" cy="108" rx="120" ry="42" fill="#7CCBEA" ${S3}/>
+      <path d="M40 104 q10 -6 20 0 M150 126 q10 -6 20 0 M190 96 q10 -6 20 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+      ${[[80, 110], [140, 96], [196, 116]].map(([x, y]) => `<path d="M${x} ${y} L${x + 18} ${y - 6} A20 12 0 1 1 ${x + 18} ${y + 6}Z" fill="#6CC070" stroke="${INK}" stroke-width="2.5"/><circle cx="${x - 2}" cy="${y}" r="5" fill="#FFB3CD" stroke="${INK}" stroke-width="2"/>`).join('')}
+      <path d="M14 120 V56 M22 118 V66 M244 120 V60" stroke="#3E7D5A" stroke-width="4" stroke-linecap="round"/><ellipse cx="14" cy="56" rx="4" ry="10" fill="#A47552"/><ellipse cx="244" cy="60" rx="4" ry="10" fill="#A47552"/>
+      ${star(60, 40, 6, '#FFE48A', false)}${star(200, 30, 5, '#FFB3CD', false)}${star(118, 22, 4, '#C9B6F7', false)}`);
+    case 'schloss': return v(`<rect width="260" height="160" fill="#C9B6F7"/><circle cx="46" cy="36" r="16" fill="#FFF4D1"/><circle cx="54" cy="31" r="14" fill="#C9B6F7"/>
+      ${star(100, 24, 4, '#fff', false)}${star(220, 18, 5, '#fff', false)}${star(170, 40, 3, '#fff', false)}
+      <path d="M80 150 V80 H96 V68 H104 V80 H116 V58 H124 V46 H136 V58 H144 V80 H156 V68 H164 V80 H180 V150Z" fill="#6A4FD0" ${S3}/>
+      <path d="M130 46 V28 l14 5 l-14 5" fill="#FF86B0" stroke="${INK}" stroke-width="2.5"/>
+      <path d="M118 150 V124 a12 12 0 0 1 24 0 V150Z" fill="#3D2F7A" ${S3}/>
+      <rect y="148" width="260" height="12" fill="#8CCB6E"/>
+      <path d="M203 133 l3 -9 l5 7 M212 129 l3 -9 l5 7" fill="#6CC070" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M190 150 q-8 -2 -12 -10 q8 2 14 4" fill="#8EDB8A" stroke="${INK}" stroke-width="2.5"/><path d="M196 150 q4 -22 24 -22 q18 0 20 14 q-12 -2 -16 8Z" fill="#8EDB8A" ${S3}/><path d="M223 137 q3 3 7 0" stroke="${INK}" stroke-width="2.2" fill="none" stroke-linecap="round"/><text x="238" y="120" font-size="13" font-weight="700" fill="${INK}" font-family="system-ui,sans-serif">z</text><text x="246" y="108" font-size="10" font-weight="700" fill="${INK}" font-family="system-ui,sans-serif">z</text>`);
+  }
+  return '';
+}
+
+/* Level-Bildschirm (Tablet) */
+function mockLevel() {
+  const cell = 86, gx = 52, gy = 130, cols = 6, rows = 4;
+  const lvl = { '3,0': 'hecke', '3,1': 'hecke', '1,3': 'stein', '5,3': 'pilz' };
+  let grid = '';
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const t = lvl[x + ',' + y] || 'gras';
+    grid += `<svg x="${gx + x * cell}" y="${gy + y * cell}" width="${cell}" height="${cell}" viewBox="0 0 100 100">${TILE[t](x, y)}${x === 5 && y === 0 ? flower(false) : ''}</svg>`;
+  }
+  const bot = `<svg x="${gx + 2 * cell + 4}" y="${gy + 0 * cell + 2}" width="${cell - 8}" height="${cell - 4}" viewBox="-4 -32 212 242">${robot({ drive: 'federn', tool: 'giesskanne', lx: 4 })}</svg>`;
+  const prog = ['rechts', 'rechts', 'huepfen', 'giessen'];
+  let slots = '';
+  for (let i = 0; i < 8; i++) {
+    const x = 70 + i * 82, y = 548;
+    if (prog[i]) {
+      const act = ['giessen'].includes(prog[i]);
+      slots += `<rect x="${x}" y="${y}" width="72" height="72" rx="${act ? 8 : 15}" fill="${act ? '#FFD866' : '#9AD7F5'}" ${S3} ${i === 2 ? 'transform="translate(0 -8)"' : ''}/>` +
+        `<svg x="${x + 14}" y="${y + 14 - (i === 2 ? 8 : 0)}" width="44" height="44" viewBox="0 0 48 48">${cmdIcon(prog[i])}</svg>` +
+        (i === 2 ? `<rect x="${x - 4}" y="${y - 12}" width="80" height="80" rx="18" fill="none" stroke="#6A4FD0" stroke-width="4"/>` : '');
+    } else slots += `<rect x="${x}" y="${y}" width="72" height="72" rx="14" fill="none" stroke="#BBD3B2" stroke-width="3" stroke-dasharray="7 6"/>`;
+  }
+  const pal = ['hoch', 'runter', 'links', 'rechts', 'huepfen', 'giessen'];
+  const palette = pal.map((id, i) => {
+    const x = 640 + (i % 3) * 104, y = 336 + Math.floor(i / 3) * 96, act = id === 'giessen';
+    return `<rect x="${x}" y="${y}" width="84" height="80" rx="${act ? 9 : 16}" fill="${act ? '#FFD866' : '#9AD7F5'}" ${S3}/><svg x="${x + 20}" y="${y + 16}" width="44" height="44" viewBox="0 0 48 48">${cmdIcon(id)}</svg>`;
+  }).join('');
+  return `<svg viewBox="0 0 1024 720" role="img" aria-label="Entwurf Level-Bildschirm auf dem Tablet" font-family="Bricolage Grotesque Variable, system-ui, sans-serif">
+  <rect width="1024" height="720" rx="44" fill="${INK}"/><rect x="22" y="22" width="980" height="676" rx="24" fill="#F4FAF1"/>
+  <circle cx="82" cy="78" r="28" fill="#fff" ${S3}/><path d="M90 66 L76 78 L90 90" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="128" y="72" font-size="17" fill="#5A6078">Level 2-3</text><text x="128" y="98" font-size="30" font-weight="800" fill="${INK}">Spring über die Hecke.</text>
+  <circle cx="530" cy="86" r="24" fill="#7CCBEA" ${S3}/><svg x="516" y="72" width="28" height="28" viewBox="0 0 24 24">${speakerIcon.replace(/<\/?svg[^>]*>/g, '')}</svg>
+  ${star(842, 80, 18, '#FFCB47')}${star(884, 80, 18, '#EDEFF3')}${star(926, 80, 18, '#EDEFF3')}
+  <rect x="${gx - 4}" y="${gy - 4}" width="${cols * cell + 8}" height="${rows * cell + 8}" rx="18" fill="none" stroke="${INK}" stroke-width="5"/>
+  ${grid}${bot}
+  <rect x="624" y="126" width="346" height="192" rx="22" fill="#F3EEFF"/>
+  <svg x="640" y="136" width="130" height="172" viewBox="-4 -32 212 242">${robot({ drive: 'federn', tool: 'giesskanne', hat: 'blumenkranz' })}</svg>
+  <text x="788" y="168" font-size="22" font-weight="800" fill="${INK}">Funkel</text>
+  <text x="788" y="196" font-size="16" fill="#5A6078">Sprungfedern</text><text x="788" y="220" font-size="16" fill="#5A6078">Gießkanne</text>
+  <rect x="788" y="244" width="160" height="50" rx="16" fill="#fff" ${S3}/><text x="868" y="276" font-size="18" font-weight="700" fill="${INK}" text-anchor="middle">Werkstatt</text>
+  ${palette}
+  <rect x="52" y="526" width="680" height="118" rx="22" fill="#fff" stroke="#9FBF95" stroke-width="3" stroke-dasharray="10 8"/>
+  ${slots}
+  <circle cx="852" cy="586" r="62" fill="#7DD07A" ${S}/><path d="M836 556 L880 586 L836 616Z" fill="${INK}"/>
+  <circle cx="952" cy="548" r="30" fill="#fff" ${S3}/><path d="M942 536 L960 548 L942 560Z M963 536 v24" fill="${INK}" stroke="${INK}" stroke-width="4"/>
+  <circle cx="952" cy="626" r="30" fill="#fff" ${S3}/><path d="M962 616 A14 14 0 1 0 966 630" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M956 612 L964 616 L962 607" stroke="${INK}" stroke-width="4" fill="none"/>
+  <text x="52" y="680" font-size="15" fill="#5A6078">Programmleiste: aktive Karte hebt sich an</text><text x="790" y="680" font-size="15" fill="#5A6078">Los, Schritt, Neustart</text>
+</svg>`;
+}
+
+/* Weltkarte */
+function mockMap() {
+  const worlds = [
+    { n: 'Wiesengarten', c: '#BDE6A8', done: 3 }, { n: 'Gemüsebeet', c: '#EBD7B5', done: 1 },
+    { n: 'Glühwürmchenwald', c: '#9FB2D8', done: 0, lock: true }, { n: 'Feenteich', c: '#BFE6F5', done: 0, lock: true }, { n: 'Drachenschloss', c: '#D7CBFA', done: 0, lock: true }];
+  let regions = '', nodes = '', path = '', pts = [];
+  worlds.forEach((w, i) => {
+    const x0 = 24 + i * 196;
+    regions += `<rect x="${x0}" y="70" width="188" height="440" rx="34" fill="${w.c}" ${w.lock ? 'opacity=".55"' : ''}/>` +
+      `<text x="${x0 + 94}" y="104" font-size="17" font-weight="800" text-anchor="middle" fill="${INK}">${w.n}</text>`;
+    const p = [[x0 + 42, 430], [x0 + 94, 290], [x0 + 148, 400]];
+    p.forEach((q, k) => pts.push({ x: q[0], y: q[1], w: i, k, done: k < w.done, lock: !!w.lock }));
+    if (w.lock) regions += `<g transform="translate(${x0 + 94} 160)"><rect x="-14" y="-4" width="28" height="22" rx="5" fill="${INK}"/><path d="M-8 -4 v-6 a8 8 0 0 1 16 0 v6" stroke="${INK}" stroke-width="4" fill="none"/></g>`;
+  });
+  path = 'M' + pts.map(p => `${p.x} ${p.y}`).join(' L');
+  pts.forEach((p, i) => {
+    const current = p.w === 1 && p.k === 1;
+    nodes += `<circle cx="${p.x}" cy="${p.y}" r="26" fill="${p.lock ? '#EEF0F4' : '#fff'}" ${S}/>` +
+      (p.done ? star(p.x, p.y, 14) : `<text x="${p.x}" y="${p.y + 7}" font-size="19" font-weight="800" text-anchor="middle" fill="${p.lock ? '#9AA0B5' : INK}">${p.w + 1}-${p.k + 1}</text>`);
+    if (current) nodes += `<svg x="${p.x - 36}" y="${p.y - 118}" width="72" height="88" viewBox="-4 -32 212 242">${robot({ tool: 'greifzange', hat: 'hasenohren' })}</svg>`;
+  });
+  return `<svg viewBox="0 0 1024 560" role="img" aria-label="Entwurf Weltkarte mit fünf Welten" font-family="Bricolage Grotesque Variable, system-ui, sans-serif">
+  <rect width="1024" height="560" rx="30" fill="#F4FAF1"/>
+  <text x="32" y="46" font-size="26" font-weight="800" fill="${INK}">Ottilies Zaubergarten</text>
+  <g transform="translate(870 30)"><circle r="16" cx="16" cy="12" fill="#FFCB47" ${S3}/><path d="M16 2 v20 M6 12 h20" stroke="${INK}" stroke-width="3"/><text x="44" y="20" font-size="22" font-weight="800" fill="${INK}">24</text></g>
+  ${regions}
+  <path d="${path}" fill="none" stroke="#fff" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="${path}" fill="none" stroke="${INK}" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+  ${nodes}
+</svg>`;
+}
+
+/* Ablauf einer Runde */
+function loopDiagram() {
+  const steps = [['Auftrag', 'hören', '#9AD7F5'], ['Roboter', 'bauen', '#C9B6F7'], ['Program-', 'mieren', '#FFD866'], ['Aus-', 'probieren', '#8EDB8A'], ['Fehler', 'finden', '#FFB3CD'], ['Belohnung', '', '#FFE48A']];
+  const cx = 330, cy = 215, rx = 236, ry = 150, R = 52;
+  const pos = steps.map((_, i) => { const a = -2 * Math.PI / 3 + i * 2 * Math.PI / steps.length; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+  let arrows = '', nodes = '';
+  pos.forEach((p, i) => {
+    const q = pos[(i + 1) % pos.length];
+    const dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
+    const sx = p[0] + dx / len * (R + 6), sy = p[1] + dy / len * (R + 6), ex = q[0] - dx / len * (R + 12), ey = q[1] - dy / len * (R + 12);
+    const mx = (sx + ex) / 2, my = (sy + ey) / 2, ox = mx - cx, oy = my - cy, ol = Math.hypot(ox, oy);
+    const kx = mx + ox / ol * 26, ky = my + oy / ol * 26;
+    arrows += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} Q${kx.toFixed(1)} ${ky.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${INK}" stroke-width="4" fill="none" marker-end="url(#ah)"/>`;
+    const [a, b, c] = steps[i];
+    nodes += `<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="${c}" ${S}/><text x="${p[0]}" y="${p[1] + (b ? -4 : 6)}" text-anchor="middle" font-size="17" font-weight="700" fill="${INK}">${a}</text><text x="${p[0]}" y="${p[1] + 17}" text-anchor="middle" font-size="17" font-weight="700" fill="${INK}">${b}</text>` +
+      `<circle cx="${p[0] - R + 6}" cy="${p[1] - R + 10}" r="14" fill="${INK}"/><text x="${p[0] - R + 6}" y="${p[1] - R + 16}" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">${i + 1}</text>`;
+  });
+  return `<svg viewBox="0 0 660 430" font-family="Bricolage Grotesque Variable, system-ui, sans-serif">
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="${INK}"/></marker></defs>
+  ${arrows}${nodes}
+  <svg x="${cx - 52}" y="${cy - 66}" width="104" height="120" viewBox="-4 -32 212 242">${robot({ tool: 'giesskanne', mood: 'wow' })}</svg>
+</svg>`;
+}
+
+/* Module */
+function moduleDiagram() {
+  const box = (x, y, w, h, fill, title, lines) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${fill}" ${S3}/><text x="${x + 16}" y="${y + 30}" font-size="18" font-weight="800" fill="${INK}">${title}</text>` +
+    lines.map((l, i) => `<text x="${x + 16}" y="${y + 56 + i * 21}" font-size="14.5" fill="${INK}">${l}</text>`).join('');
+  const arr = (d, label, lx, ly) => `<path d="${d}" stroke="${INK}" stroke-width="3.5" fill="none" marker-end="url(#ah2)"/>` + (label ? `<text x="${lx}" y="${ly}" font-size="13.5" fill="#5A6078" text-anchor="middle">${label}</text>` : '');
+  return `<svg viewBox="0 0 780 380" font-family="Bricolage Grotesque Variable, system-ui, sans-serif">
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="${INK}"/></marker></defs>
+  ${box(10, 20, 210, 130, '#FFF4D1', 'Inhalte', ['Level als JSON', 'Teile, Kostüme', 'Texte zum Vorlesen'])}
+  ${box(10, 220, 210, 130, '#E4F4FF', 'Oberfläche', ['Werkstatt, Weltkarte', 'Programmleiste', 'Elternbereich'])}
+  ${box(290, 100, 210, 170, '#EFEAFF', 'Kern', ['Welt und Roboter', 'Befehle und Teile', 'Interpreter', 'Regeln, Löser'])}
+  ${box(570, 20, 200, 130, '#E5F5DE', 'Darstellung', ['SVG-Szene', 'Sprites', 'Animation'])}
+  ${box(570, 220, 200, 130, '#FFE8EF', 'Klang', ['Effekte, Musik', 'Vorlesen'])}
+  ${arr('M220 86 Q256 100 286 138', 'lädt', 246, 96)}
+  ${arr('M220 286 Q256 270 286 232', 'Programm', 252, 296)}
+  ${arr('M500 160 Q536 120 566 90', 'Ereignisse', 548, 140)}
+  ${arr('M500 210 Q536 250 566 280', 'Ereignisse', 548, 236)}
+  <rect x="290" y="300" width="210" height="60" rx="16" fill="#fff" ${S3}/><text x="306" y="326" font-size="16" font-weight="800" fill="${INK}">Speichern</text><text x="306" y="347" font-size="13.5" fill="${INK}">jetzt lokal, später Cloud</text>
+  ${arr('M220 330 L286 330', '', 0, 0)}
+</svg>`;
+}
+
+/* Kopfbild */
+function heroArt() {
+  const cards = ['hoch', 'rechts', 'rechts', 'giessen'];
+  const cardSvgs = cards.map((id, i) => {
+    const act = id === 'giessen', x = 70 + i * 96, y = 368 + (i === 2 ? -10 : 0);
+    return `<g transform="rotate(${[-6, 3, -2, 5][i]} ${x + 38} ${y + 38})"><rect x="${x}" y="${y}" width="76" height="76" rx="${act ? 9 : 17}" fill="${act ? '#FFD866' : '#9AD7F5'}" ${S}/><svg x="${x + 15}" y="${y + 15}" width="46" height="46" viewBox="0 0 48 48">${cmdIcon(id)}</svg></g>`;
+  }).join('');
+  return `<svg viewBox="0 0 520 470">
+  <circle cx="300" cy="190" r="170" fill="#FFF4D1"/>
+  <path d="M30 330 Q160 270 300 300 T510 300 V360 Q260 384 30 360Z" fill="#A9DC8F" ${S}/>
+  <svg x="372" y="206" width="110" height="110" viewBox="0 0 100 100">${flower(true)}</svg>
+  <svg x="150" y="44" width="230" height="290" viewBox="-4 -32 212 242">${robot({ tool: 'giesskanne', back: 'fluegel', hat: 'zauberhut', lx: 3, ly: 1 })}</svg>
+  <svg x="36" y="250" width="86" height="80" viewBox="0 0 150 140">${mira().replace(/<\/?svg[^>]*>/g, '')}</svg>
+  ${star(118, 92, 12, '#FFE48A')}${star(450, 70, 9, '#FFB3CD')}${star(470, 170, 6, '#C9B6F7')}
+  ${cardSvgs}
+</svg>`;
+}
+
+/* ================= Klang: Web Audio ================= */
+let AC = null, master, sfxGain, musicGain, noiseBuf = null, music = null;
+function ensureAudio() {
+  if (!AC) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    AC = new Ctx();
+    master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination);
+    sfxGain = AC.createGain(); sfxGain.gain.value = 0.9; sfxGain.connect(master);
+    musicGain = AC.createGain(); musicGain.gain.value = 0.35; musicGain.connect(master);
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function note(freq, t, dur, o = {}) {
+  const { type = 'square', vol = 0.12, to = null, dest = sfxGain, attack = 0.005, release = 0.08 } = o;
+  const osc = AC.createOscillator(), g = AC.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t);
+  if (to) osc.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + attack);
+  g.gain.setValueAtTime(vol, t + Math.max(attack, dur * 0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur + release);
+  osc.connect(g); g.connect(dest); osc.start(t); osc.stop(t + dur + release + 0.03);
+}
+function noise(t, dur, o = {}) {
+  const { vol = 0.2, freq = 1200, q = 0.8, type = 'bandpass', to = null, dest = sfxGain } = o;
+  if (!noiseBuf) {
+    noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  const s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const f = AC.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t);
+  if (to) f.frequency.exponentialRampToValueAtTime(to, t + dur);
+  f.Q.value = q;
+  const g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t + dur + 0.05);
+}
+const SFX = {
+  tap() { const t = AC.currentTime; note(900, t, 0.03, { type: 'triangle', vol: 0.09 }); },
+  step() { const t = AC.currentTime; note(520, t, 0.05, { vol: 0.06, to: 700 }); note(780, t + 0.06, 0.04, { vol: 0.05 }); },
+  bump() { const t = AC.currentTime; note(240, t, 0.28, { type: 'sine', vol: 0.32, to: 85 }); note(360, t, 0.12, { type: 'triangle', vol: 0.1, to: 170 }); },
+  water() { const t = AC.currentTime; noise(t, 0.55, { vol: 0.28, freq: 2600, to: 600, q: 1.4 }); for (let i = 0; i < 5; i++) note(1100 + ((i * 337) % 900), t + 0.07 * i, 0.05, { type: 'sine', vol: 0.08 }); },
+  pickup() { const t = AC.currentTime; [523, 659, 784].forEach((f, i) => note(f, t + i * 0.07, 0.07, { vol: 0.07 })); },
+  drop() { const t = AC.currentTime; [784, 659, 523].forEach((f, i) => note(f, t + i * 0.07, 0.07, { vol: 0.07 })); },
+  hop() { const t = AC.currentTime; note(300, t, 0.18, { type: 'sine', vol: 0.28, to: 900 }); note(900, t + 0.18, 0.15, { type: 'sine', vol: 0.16, to: 420 }); },
+  glow() { const t = AC.currentTime; [1047, 1319, 1568, 2093].forEach((f, i) => note(f, t + i * 0.05, 0.25, { type: 'sine', vol: 0.06 })); },
+  win() {
+    const t = AC.currentTime;
+    [523, 659, 784, 1047].forEach((f, i) => note(f, t + i * 0.11, 0.13, { vol: 0.09 }));
+    note(1047, t + 0.44, 0.5, { type: 'triangle', vol: 0.14 });
+    [1568, 2093, 2637].forEach((f, i) => note(f, t + 0.52 + i * 0.08, 0.2, { type: 'sine', vol: 0.05 }));
+  }
+};
+function sfx(name) { if (!name || !ensureAudio() || !SFX[name]) return; SFX[name](); }
+
+/* Musik-Sequencer: Muster aus Noten-Strings, Lookahead-Scheduling */
+const hz = n => { const m = n.match(/^([A-G])(#|b)?(\d)$/); const b = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); return 440 * Math.pow(2, (12 * (+m[3] + 1) + b - 69) / 12); };
+const TRACKS = {
+  wiese: { name: 'Wiesengarten', bpm: 112, leadType: 'square', drums: true,
+    lead: 'E5 . G5 . A5 G5 E5 . D5 . E5 G5 E5 . C5 . E5 . G5 . A5 . C6 . A5 G5 E5 D5 C5 . . .',
+    bass: 'C3 . G3 . C3 . G3 . F3 . C4 . F3 . C4 . A2 . E3 . A2 . E3 . G2 . D3 . G3 . D3 .' },
+  wald: { name: 'Glühwürmchenwald', bpm: 80, leadType: 'sine', drums: false,
+    lead: 'A4 . C5 . E5 . D5 . C5 . A4 . G4 . . . A4 . C5 . E5 . G5 . E5 . D5 . A4 . . .',
+    bass: 'A2 . . . E3 . . . F2 . . . C3 . . . D3 . . . A2 . . . E2 . . . E3 . . .',
+    bells: 'A6 . . E6 . . C6 . . . G6 . . . E6 . A6 . . E6 . . C6 . . . D6 . . . . .' },
+  schloss: { name: 'Drachenschloss', bpm: 100, leadType: 'triangle', drums: true,
+    lead: 'D5 . D5 E5 F5 . A5 . G5 . F5 E5 D5 . . . C5 . D5 E5 F5 . G5 . A5 . G5 F5 E5 . D5 .',
+    bass: 'D3 . A2 . D3 . A2 . G2 . D3 . G2 . D3 . C3 . G2 . C3 . G2 . A2 . E3 . A2 . D3 .' }
+};
+function playMusic(key) {
+  if (!ensureAudio()) return;
+  stopMusic(true);
+  const tr = TRACKS[key], P = s => s.trim().split(/\s+/);
+  const L = P(tr.lead), B = P(tr.bass), Bel = tr.bells ? P(tr.bells) : null, N = L.length;
+  const stepDur = 60 / tr.bpm / 2;
+  let i = 0, next = AC.currentTime + 0.08;
+  const len = (arr, k, max) => { let l = 1; while (l < max && arr[(k + l) % N] === '.') l++; return l; };
+  const tick = () => {
+    while (next < AC.currentTime + 0.15) {
+      const k = i % N;
+      if (L[k] !== '.') note(hz(L[k]), next, stepDur * len(L, k, 3) * 0.85, { type: tr.leadType, vol: tr.leadType === 'square' ? 0.045 : 0.09, dest: musicGain, release: 0.12 });
+      if (B[k] !== '.') note(hz(B[k]), next, stepDur * len(B, k, 4) * 0.9, { type: 'triangle', vol: 0.15, dest: musicGain, release: 0.1 });
+      if (Bel && Bel[k] !== '.') note(hz(Bel[k]), next, 0.4, { type: 'sine', vol: 0.035, dest: musicGain, release: 0.7 });
+      if (tr.drums) {
+        if (k % 4 === 0) note(140, next, 0.1, { type: 'sine', vol: 0.22, to: 50, dest: musicGain });
+        noise(next, 0.035, { vol: k % 2 ? 0.025 : 0.045, freq: 7000, type: 'highpass', dest: musicGain });
+      }
+      next += stepDur; i++;
+    }
+  };
+  tick();
+  music = { timer: setInterval(tick, 30), key };
+  updateMusicButtons();
+}
+function stopMusic(silent) { if (music) { clearInterval(music.timer); music = null; } if (!silent) updateMusicButtons(); }
+
+/* Vorlesen: Web Speech API */
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const vs = speechSynthesis.getVoices();
+  return vs.find(v => /^de[-_]DE/i.test(v.lang) && /Anna|Petra|Katja|Hedda|Helena|Marlene|Vicki|Google/i.test(v.name)) || vs.find(v => /^de/i.test(v.lang)) || null;
+}
+function speak(text) {
+  if (!('speechSynthesis' in window)) { setMsg('Dieser Browser kann leider nicht vorlesen.', 'bad'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'de-DE'; const v = pickVoice(); if (v) u.voice = v;
+  u.rate = 0.92; u.pitch = 1.1;
+  if (AC && musicGain) {
+    musicGain.gain.setTargetAtTime(0.1, AC.currentTime, 0.1);
+    u.onend = () => musicGain.gain.setTargetAtTime(0.35, AC.currentTime, 0.3);
+  }
+  speechSynthesis.speak(u);
+}
+
+/* ================= Werkstatt + Spielfeld ================= */
+const PARTS = {
+  drive: [['raeder', 'Räder'], ['ketten', 'Ketten'], ['federn', 'Federn']],
+  tool: [['keins', 'Hand'], ['giesskanne', 'Gießkanne'], ['greifzange', 'Greif\u00ADzange'], ['schaufel', 'Schaufel'], ['magnet', 'Magnet']],
+  back: [['keins', 'Nichts'], ['fluegel', 'Flügel'], ['laterne', 'Laterne'], ['rucksack', 'Rucksack']],
+  hat: [['keins', 'Antenne'], ['zauberhut', 'Zauberhut'], ['krone', 'Krone'], ['blumenkranz', 'Blumen'], ['hasenohren', 'Hasen\u00ADohren'], ['einhorn', 'Einhorn'], ['wichtelmuetze', 'Wichtel']],
+  color: Object.keys(BODY).map(k => [k, COLOR_NAMES[k]])
+};
+const bot = { drive: 'raeder', tool: 'keins', back: 'keins', hat: 'keins', color: 'minze' };
+
+function chipIcon(slot, id) {
+  if (slot === 'drive') return `<svg viewBox="40 150 120 58" aria-hidden="true">${drivePart(id)}</svg>`;
+  if (slot === 'tool') return `<svg viewBox="134 112 68 82" aria-hidden="true">${toolPart(id)}</svg>`;
+  if (slot === 'back') {
+    if (id === 'keins') return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="12" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="4 4"/></svg>`;
+    const vb = { fluegel: '2 74 196 70', laterne: '128 40 80 70', rucksack: '34 96 46 64' }[id];
+    return `<svg viewBox="${vb}" aria-hidden="true">${backPart(id)}</svg>`;
+  }
+  if (slot === 'hat') {
+    if (id === 'keins') return `<svg viewBox="80 -4 40 36" aria-hidden="true"><line x1="100" y1="30" x2="100" y2="10" stroke="${INK}" stroke-width="4"/><circle cx="100" cy="9" r="7" fill="#FFCB47" ${S3}/></svg>`;
+    return `<svg viewBox="44 -34 126 76" aria-hidden="true">${hatPart(id)}</svg>`;
+  }
+  return '';
+}
+
+const CMDS = {
+  hoch: { cat: 'move', label: 'Hoch', dx: 0, dy: -1 },
+  runter: { cat: 'move', label: 'Runter', dx: 0, dy: 1 },
+  links: { cat: 'move', label: 'Links', dx: -1, dy: 0 },
+  rechts: { cat: 'move', label: 'Rechts', dx: 1, dy: 0 },
+  huepfen: { cat: 'move', label: 'Hüpfen', needs: ['drive', 'federn'] },
+  giessen: { cat: 'act', label: 'Gießen', needs: ['tool', 'giesskanne'] },
+  aufheben: { cat: 'act', label: 'Aufheben', needs: ['tool', 'greifzange'] },
+  ablegen: { cat: 'act', label: 'Ablegen', needs: ['tool', 'greifzange'] },
+  graben: { cat: 'act', label: 'Graben', needs: ['tool', 'schaufel'] },
+  anziehen: { cat: 'act', label: 'Anziehen', needs: ['tool', 'magnet'] },
+  leuchten: { cat: 'act', label: 'Leuchten', needs: ['back', 'laterne'] }
+};
+const available = id => { const n = CMDS[id].needs; return !n || bot[n[0]] === n[1]; };
+
+const LEVELS = [
+  { name: 'Durstige Blume', text: 'Die Blume ist durstig. Gieß sie!', cols: 5, rows: 3, start: [0, 2],
+    tiles: { '2,1': 'stein', '2,2': 'stein', '4,2': 'pilz' }, flowers: [[4, 0]], carrots: [], burrows: [],
+    needs: [['tool', 'giesskanne', 'Gießkanne']], goal: 'flowers' },
+  { name: 'Möhre für den Hasen', text: 'Bring die Möhre zum Hasen.', cols: 5, rows: 3, start: [0, 0],
+    tiles: { '3,0': 'hecke', '3,1': 'hecke' }, flowers: [], carrots: [[2, 0]], burrows: [[4, 2]],
+    needs: [['tool', 'greifzange', 'Greifzange']], goal: 'burrows' },
+  { name: 'Über den Teich', text: 'Komm über den Teich und gieß die Blume.', cols: 5, rows: 3, start: [0, 1],
+    tiles: { '2,0': 'seerose', '2,1': 'wasser', '2,2': 'wasser', '0,0': 'pilz' }, flowers: [[4, 1]], carrots: [], burrows: [],
+    needs: [['back', 'fluegel', 'Libellenflügel'], ['tool', 'giesskanne', 'Gießkanne']], goal: 'flowers' }
+];
+
+let L, W, program = [], pc = 0, running = false, stepping = false, fast = false, levelIndex = 0;
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function resetWorld() {
+  W = { x: L.start[0], y: L.start[1], dir: 'rechts', carry: false, mood: 'happy',
+    flowers: L.flowers.map(([x, y]) => ({ x, y, ok: false })),
+    carrots: L.carrots.map(([x, y]) => ({ x, y, taken: false })),
+    burrows: L.burrows.map(([x, y]) => ({ x, y, ok: false })) };
+  pc = 0; stepping = false;
+}
+const tileAt = (x, y) => L.tiles[x + ',' + y] || 'gras';
+function blockedBy(x, y) {
+  if (x < 0 || y < 0 || x >= L.cols || y >= L.rows) return 'rand';
+  const t = tileAt(x, y);
+  if (t === 'stein') return 'stein';
+  if (t === 'hecke') return 'hecke';
+  if (t === 'pilz') return 'pilz';
+  if ((t === 'wasser' || t === 'seerose') && bot.back !== 'fluegel') return 'wasser';
+  if (W.flowers.some(f => f.x === x && f.y === y)) return 'blume';
+  return null;
+}
+const BLOCK_MSG = {
+  rand: 'Hier ist der Rand. Weiter geht es nicht.',
+  stein: 'Autsch, ein Stein!',
+  pilz: 'Den Pilz will ich nicht umfahren.',
+  hecke: 'Die Hecke ist zu hoch. Mit Federn könnte ich hüpfen.',
+  wasser: 'Ich kann nicht schwimmen! Bau mir Flügel an.',
+  blume: 'Vorsicht, nicht auf die Blume!'
+};
+function doStep(id) {
+  const C = CMDS[id];
+  if (C.dx !== undefined) {
+    W.dir = id;
+    const nx = W.x + C.dx, ny = W.y + C.dy, b = blockedBy(nx, ny);
+    if (b) return { ok: false, msg: BLOCK_MSG[b], sfx: 'bump' };
+    W.x = nx; W.y = ny; return { ok: true, sfx: 'step' };
+  }
+  if (id === 'huepfen') {
+    const d = CMDS[W.dir], nx = W.x + 2 * d.dx, ny = W.y + 2 * d.dy, b = blockedBy(nx, ny);
+    if (b) return { ok: false, msg: b === 'rand' ? 'Da kann ich nicht landen.' : BLOCK_MSG[b], sfx: 'bump' };
+    W.x = nx; W.y = ny; return { ok: true, sfx: 'hop' };
+  }
+  if (id === 'giessen') {
+    const fs = W.flowers.filter(f => !f.ok && Math.abs(f.x - W.x) + Math.abs(f.y - W.y) <= 1);
+    if (!fs.length) return { ok: false, msg: 'Hier ist keine durstige Blume.', sfx: 'bump' };
+    fs.forEach(f => f.ok = true); return { ok: true, sfx: 'water' };
+  }
+  if (id === 'aufheben') {
+    if (W.carry) return { ok: false, msg: 'Ich trage schon eine Möhre.', sfx: 'bump' };
+    const c = W.carrots.find(c => !c.taken && c.x === W.x && c.y === W.y);
+    if (!c) return { ok: false, msg: 'Hier liegt nichts zum Aufheben.', sfx: 'bump' };
+    c.taken = true; W.carry = true; return { ok: true, sfx: 'pickup' };
+  }
+  if (id === 'ablegen') {
+    if (!W.carry) return { ok: false, msg: 'Ich trage gerade nichts.', sfx: 'bump' };
+    W.carry = false;
+    const b = W.burrows.find(b => b.x === W.x && b.y === W.y);
+    if (b) b.ok = true; else W.carrots.push({ x: W.x, y: W.y, taken: false });
+    return { ok: true, sfx: 'drop' };
+  }
+  if (id === 'leuchten') return { ok: true, sfx: 'glow', info: 'Die Laterne leuchtet.' };
+  if (id === 'graben') return { ok: false, msg: 'Hier ist nichts vergraben.', sfx: 'bump' };
+  if (id === 'anziehen') return { ok: false, msg: 'Hier ist nichts aus Metall.', sfx: 'bump' };
+  return { ok: false, msg: '?', sfx: 'bump' };
+}
+const won = () => L.goal === 'flowers' ? W.flowers.every(f => f.ok) : W.burrows.every(b => b.ok);
+const endHint = () => L.goal === 'flowers' ? 'Ich bin fertig. Aber die Blume ist noch durstig.' : 'Ich bin fertig. Aber der Hase wartet noch.';
+
+/* Darstellung */
+function renderGrid() {
+  const g = $('grid');
+  g.style.gridTemplateColumns = `repeat(${L.cols}, 1fr)`;
+  let h = '';
+  for (let y = 0; y < L.rows; y++) for (let x = 0; x < L.cols; x++) {
+    let inner = TILE[tileAt(x, y)](x, y);
+    const f = W.flowers.find(f => f.x === x && f.y === y); if (f) inner += flower(f.ok);
+    const b = W.burrows.find(b => b.x === x && b.y === y); if (b) inner += burrow(b.ok);
+    if (W.carrots.some(c => !c.taken && c.x === x && c.y === y)) inner += carrot(10, 8, 0.8);
+    h += tileSVG(inner);
+  }
+  g.innerHTML = h;
+}
+function renderBot(instant) {
+  const el = $('bot');
+  el.style.width = (100 / L.cols) + '%';
+  el.style.height = (100 / L.rows) + '%';
+  const look = { rechts: [4, 0], links: [-4, 0], hoch: [0, -3], runter: [0, 3] }[W.dir] || [0, 0];
+  el.innerHTML = `<svg viewBox="-4 -32 212 242" aria-hidden="true">${robot({ ...bot, mood: W.mood, lx: look[0], ly: look[1] })}</svg>` +
+    (W.carry ? `<svg class="carry" viewBox="0 0 100 100" aria-hidden="true">${carrot()}</svg>` : '');
+  if (instant) { el.classList.add('instant'); void el.offsetWidth; }
+  el.style.transform = `translate(${W.x * 100}%, ${W.y * 100}%)`;
+  if (instant) requestAnimationFrame(() => el.classList.remove('instant'));
+}
+function renderWorld(instant) { renderGrid(); renderBot(instant); }
+
+function cardButton(id, inProgram, idx) {
+  const C = CMDS[id];
+  return `<button class="card ${C.cat}" data-cmd="${id}" ${inProgram ? `data-idx="${idx}" aria-label="${C.label} – antippen zum Entfernen"` : `aria-label="Karte ${C.label} hinzufügen"`}>${iconSVG(id)}<span>${C.label}</span></button>`;
+}
+function renderProgram() {
+  let h = '';
+  for (let i = 0; i < 10; i++) h += `<div class="slot">${program[i] ? cardButton(program[i], true, i) : ''}</div>`;
+  $('program').innerHTML = h;
+}
+function renderPalette() {
+  $('palette').innerHTML = Object.keys(CMDS).filter(available).map(id => cardButton(id, false)).join('');
+}
+function renderNeeds() {
+  $('needs').innerHTML = '<span class="muted">Braucht:</span>' + L.needs.map(([slot, id, name]) => {
+    const ok = bot[slot] === id;
+    return `<button class="need ${ok ? 'ok' : 'miss'}" data-slot="${slot}" data-id="${id}" ${ok ? 'disabled' : ''}>${ok ? '✓ ' : ''}${name}${ok ? '' : ' anbauen'}</button>`;
+  }).join('');
+}
+function renderStage() {
+  $('robotStage').innerHTML = robotSVG(bot, 'Dein Roboter');
+  document.querySelectorAll('.chips').forEach(box => box.querySelectorAll('.chip').forEach(ch => ch.setAttribute('aria-pressed', String(bot[box.dataset.slot] === ch.dataset.id))));
+}
+function setMsg(text, kind) {
+  const m = $('msg');
+  if (!text) { m.innerHTML = ''; m.className = 'msg'; return; }
+  m.className = 'msg ' + (kind || '');
+  m.innerHTML = `<button class="speak" aria-label="Vorlesen">${speakerIcon}</button><span>${text}</span>`;
+  m.querySelector('button').onclick = () => speak(text);
+}
+function highlight(i, cls = 'active') {
+  document.querySelectorAll('#program .card').forEach(c => c.classList.remove('active'));
+  if (i >= 0) { const c = document.querySelector(`#program .card[data-idx="${i}"]`); if (c) c.classList.add(cls); }
+}
+function clearMarks() { document.querySelectorAll('#program .card').forEach(c => c.classList.remove('active', 'err')); }
+function setButtons() {
+  ['btnStep', 'btnClear'].forEach(id => $(id).disabled = running);
+  $('btnRun').disabled = running;
+}
+function shake() { const b = $('bot'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+function celebrate() {
+  W.mood = 'wow'; renderBot();
+  sfx('win');
+  setMsg('Geschafft! Super programmiert!', 'good');
+  const wrap = $('gridWrap'), r = wrap.getBoundingClientRect();
+  const cx = (W.x + 0.5) / L.cols * r.width, cy = (W.y + 0.5) / L.rows * r.height;
+  const cols = ['#FFCB47', '#FF86B0', '#7CCBEA', '#8EDB8A', '#C9B6F7'];
+  for (let i = 0; i < 18; i++) {
+    const s = document.createElement('span'); s.className = 'spark';
+    s.innerHTML = `<svg viewBox="0 0 20 20">${star(10, 10, 9, cols[i % 5], false)}</svg>`;
+    const a = i / 18 * Math.PI * 2, d = 60 + (i % 3) * 30;
+    s.style.left = cx + 'px'; s.style.top = cy + 'px';
+    s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    wrap.appendChild(s); setTimeout(() => s.remove(), 1300);
+  }
+}
+function fail(i, msg) {
+  W.mood = 'confused'; renderBot();
+  highlight(-1);
+  const c = document.querySelector(`#program .card[data-idx="${i}"]`); if (c) c.classList.add('err');
+  setMsg(msg, 'bad'); shake();
+}
+
+async function runProgram() {
+  if (running) return;
+  ensureAudio();
+  if (!program.length) { setMsg('Leg zuerst Karten in dein Programm.', 'bad'); return; }
+  resetWorld(); clearMarks(); setMsg(''); renderWorld(true);
+  running = true; setButtons();
+  await sleep(250);
+  for (pc = 0; pc < program.length; pc++) {
+    if (!running) return;
+    highlight(pc);
+    const r = doStep(program[pc]);
+    sfx(r.sfx); renderWorld();
+    if (!r.ok) { fail(pc, r.msg); running = false; setButtons(); return; }
+    if (r.info) setMsg(r.info);
+    await sleep(fast ? 280 : 600);
+    if (!running) return;
+    if (won()) { highlight(-1); celebrate(); running = false; setButtons(); return; }
+  }
+  highlight(-1); running = false; setButtons();
+  W.mood = 'confused'; renderBot(); setMsg(endHint(), 'bad');
+}
+function stepProgram() {
+  if (running) return;
+  ensureAudio();
+  if (!program.length) { setMsg('Leg zuerst Karten in dein Programm.', 'bad'); return; }
+  if (!stepping) { resetWorld(); clearMarks(); renderWorld(true); stepping = true; }
+  setMsg('');
+  highlight(pc);
+  const r = doStep(program[pc]);
+  sfx(r.sfx); renderWorld();
+  if (!r.ok) { fail(pc, r.msg); stepping = false; return; }
+  if (r.info) setMsg(r.info);
+  pc++;
+  if (won()) { setTimeout(() => { highlight(-1); celebrate(); }, 350); stepping = false; return; }
+  if (pc >= program.length) { stepping = false; setTimeout(() => { highlight(-1); W.mood = 'confused'; renderBot(); setMsg(endHint(), 'bad'); }, 350); }
+}
+function resetAll(keepMsg) {
+  running = false; resetWorld(); clearMarks(); highlight(-1); renderWorld(true); setButtons();
+  if (!keepMsg) setMsg('');
+}
+function loadLevel(i) {
+  levelIndex = i; L = LEVELS[i]; program = [];
+  document.querySelectorAll('#levelTabs .tab').forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+  $('taskText').textContent = L.text;
+  $('gridWrap').style.aspectRatio = `${L.cols} / ${L.rows}`;
+  resetAll(); renderProgram(); renderNeeds(); renderPalette();
+}
+function setPart(slot, id) {
+  bot[slot] = id;
+  renderStage(); renderNeeds(); renderPalette();
+  program = program.filter(available); renderProgram();
+  if (!running) resetAll(true);
+  W.mood = 'wow'; renderBot();
+  setTimeout(() => { if (!running && W.mood === 'wow') { W.mood = 'happy'; renderBot(); } }, 700);
+}
+
+function initLab() {
+  document.querySelectorAll('.chips').forEach(box => {
+    const slot = box.dataset.slot;
+    box.innerHTML = PARTS[slot].map(([id, name]) => slot === 'color'
+      ? `<button class="chip col" data-id="${id}" style="background:${BODY[id]}" aria-label="Farbe ${name}"><span>${name}</span></button>`
+      : `<button class="chip" data-id="${id}" aria-label="${name}">${chipIcon(slot, id)}<span>${name}</span></button>`).join('');
+    box.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; ensureAudio(); sfx('tap'); setPart(slot, b.dataset.id); });
+  });
+  $('levelTabs').innerHTML = LEVELS.map((l, i) => `<button class="tab" role="tab" aria-selected="false">${i + 1}. ${l.name}</button>`).join('');
+  $('levelTabs').addEventListener('click', e => { const t = e.target.closest('.tab'); if (!t) return; ensureAudio(); sfx('tap'); loadLevel([...t.parentNode.children].indexOf(t)); });
+  $('speakTask').innerHTML = speakerIcon;
+  $('speakTask').onclick = () => speak(L.text);
+  $('palette').addEventListener('click', e => {
+    const c = e.target.closest('.card'); if (!c || running) return;
+    ensureAudio();
+    if (program.length >= 10) { sfx('bump'); setMsg('Das Programm ist voll.', 'bad'); return; }
+    sfx('tap'); program.push(c.dataset.cmd); stepping = false; clearMarks(); renderProgram();
+  });
+  $('program').addEventListener('click', e => {
+    const c = e.target.closest('.card'); if (!c || running) return;
+    ensureAudio(); sfx('tap');
+    program.splice(+c.dataset.idx, 1); stepping = false; renderProgram();
+  });
+  $('needs').addEventListener('click', e => { const b = e.target.closest('.need'); if (!b || b.disabled) return; ensureAudio(); sfx('tap'); setPart(b.dataset.slot, b.dataset.id); });
+  $('btnRun').innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17Z" fill="${INK}"/></svg>Los`;
+  $('btnStep').innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4 L12 10 L3 16Z M14 4 v12" fill="${INK}" stroke="${INK}" stroke-width="2.5"/></svg>Schritt`;
+  $('btnReset').innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 6 A7 7 0 1 0 16.5 12" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M11 4 L15.5 6 L15 1.5" stroke="${INK}" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>Zurück auf Start`;
+  $('btnRun').onclick = runProgram;
+  $('btnStep').onclick = stepProgram;
+  $('btnReset').onclick = () => { ensureAudio(); sfx('tap'); resetAll(); };
+  $('btnClear').onclick = () => { ensureAudio(); sfx('tap'); program = []; renderProgram(); resetAll(); };
+  $('btnSpeed').onclick = e => { fast = !fast; e.currentTarget.textContent = 'Tempo: ' + (fast ? 'Hase' : 'Schnecke'); e.currentTarget.setAttribute('aria-pressed', String(fast)); };
+  L = LEVELS[0]; resetWorld();
+  renderStage(); loadLevel(0);
+}
+
+/* ================= Galerien ================= */
+function fig(svg, title, text, extra = '', plateCls = '') {
+  return `<figure><div class="plate ${plateCls}">${svg}</div><figcaption><b>${title}</b>${text}${extra}</figcaption></figure>`;
+}
+function initGalleries() {
+  $('heroArt').innerHTML = heroArt();
+  $('tocBot').innerHTML = robotSVG({}, '');
+  $('loopDiagram').innerHTML = loopDiagram();
+  $('moduleDiagram').innerHTML = moduleDiagram();
+  $('mockLevel').innerHTML = mockLevel();
+  $('mockMap').innerHTML = mockMap();
+
+  const worlds = [
+    ['wiese', '1 Wiesengarten', 'Sanfte Hügel, durstige Blumen, Steine.', ['#CFEFFF', '#A9DC8F', '#FF86B0', '#FFD866']],
+    ['beet', '2 Gemüsebeet', 'Erdreihen, Möhren, Kürbisse, ein Zaun.', ['#F6EFD9', '#A47552', '#FF9F43', '#3E7D5A']],
+    ['wald', '3 Glühwürmchenwald', 'Dunkel und gemütlich, mit Leuchtpunkten.', ['#24304F', '#2F5A4A', '#FFE48A', '#E5484D']],
+    ['teich', '4 Feenteich', 'Seerosen in Farben, Schilf, Funkeln.', ['#E6F4FF', '#7CCBEA', '#6CC070', '#FFB3CD']],
+    ['schloss', '5 Drachenschloss', 'Lila Abendhimmel, ein verschlafener Drache.', ['#C9B6F7', '#6A4FD0', '#8EDB8A', '#FF86B0']]
+  ];
+  $('worldGallery').innerHTML = worlds.map(([id, t, d, sw]) => fig(worldScene(id), t, d, `<span class="swatches">${sw.map(c => `<i style="background:${c}"></i>`).join('')}</span>`)).join('');
+
+  const paperDefs = `<defs><filter id="paper" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="6"/><feDropShadow dx="5" dy="6" stdDeviation="0" flood-color="#2B2D42" flood-opacity=".22"/></filter></defs>`;
+  $('styleGallery').innerHTML =
+    fig(robotSVG({ tool: 'greifzange' }, 'Roboter im Bilderbuch-Stil'), 'Bilderbuch', 'Dicke Konturen, weiche Formen, klare Farben. Skaliert scharf, Teile sind einzelne Komponenten.', '<span class="badge">Empfehlung</span>', 'pick') +
+    fig(pixelRobot(), 'Pixel-Zauber', 'Retro-Look aus einzelnen Pixeln. Charmant, aber kleine Werkzeuge sind schwer zu erkennen.') +
+    fig(robotSVG({ tool: 'greifzange', bodyColor: '#A6D9C9', filter: 'paper', defs: paperDefs }, 'Roboter im Bastelbogen-Stil'), 'Bastelbogen', 'Wirkt wie ausgeschnittenes Papier. Sehr warm, aber Filter kosten Leistung auf älteren Tablets.');
+
+  $('charGallery').innerHTML =
+    fig(robotSVG({ tool: 'giesskanne', mood: 'happy' }, 'Tüftelbot'), 'Der Roboter', 'Bekommt von deiner Tochter einen Namen. Sein Bildschirm-Gesicht zeigt Gefühle: fröhlich, verwirrt, staunend.') +
+    fig(ottilie(), 'Eule Ottilie', 'Gärtnerin des Zaubergartens. Gibt die Aufträge, immer in einem kurzen Satz.') +
+    fig(mira(), 'Marienkäfer Mira', 'Findet Bugs – ganz wörtlich. Hilft beim Fehlersuchen, wenn deine Tochter feststeckt.');
+
+  const tiles = [['gras', 'Gras'], ['stein', 'Stein'], ['hecke', 'Hecke'], ['wasser', 'Wasser'], ['seerose', 'Seerose'], ['matsch', 'Matsch'], ['pilz', 'Pilz'], ['laterne', 'Laterne'], ['farbe_rot', 'Rotes Feld'], ['farbe_blau', 'Blaues Feld']];
+  const objs = [[flower(false), 'Durstige Blume'], [flower(true), 'Blühende Blume'], [carrot(10, 8, 0.8), 'Möhre'], [burrow(false), 'Hasenbau'], [burrow(true), 'Satter Hase']];
+  $('tileGallery').innerHTML = tiles.map(([id, n]) => fig(tileSVG(TILE[id](0, 0), n), n, '')).join('') + objs.map(([inner, n]) => fig(tileSVG(grass(1, 0) + inner, n), n, '')).join('');
+
+  const mark = { move: `<circle cx="7" cy="7" r="6" fill="${INK}"/>`, act: `<rect x="1" y="1" width="12" height="12" fill="${INK}"/>`, loop: `<path d="M11 4 A5 5 0 1 0 12 9" stroke="${INK}" stroke-width="2.5" fill="none"/>`, if: `<path d="M7 0 L14 7 L7 14 L0 7Z" fill="${INK}"/>`, spell: star(7, 7, 7, INK, false) };
+  const big = (id, cat, label, c) => `<div class="bigcard ${cat}" style="--c:${c}"><svg class="mark" viewBox="0 0 14 14">${mark[cat]}</svg>${iconSVG(id)}<span>${label}</span></div>`;
+  const mini = (id, cat) => `<div class="mini ${cat}" style="--c:${cat === 'act' ? 'var(--k-act)' : 'var(--k-move)'}">${iconSVG(id)}</div>`;
+  $('cardStudy').innerHTML =
+    big('rechts', 'move', 'Rechts', 'var(--k-move)') + big('huepfen', 'move', 'Hüpfen', 'var(--k-move)') +
+    big('giessen', 'act', 'Gießen', 'var(--k-act)') + big('aufheben', 'act', 'Aufheben', 'var(--k-act)') +
+    `<div class="container" style="--c:var(--k-loop)"><div class="head">${iconSVG('wiederhole')}Wiederhole 3×</div><div class="inner">${mini('rechts', 'move')}${mini('hoch', 'move')}</div></div>` +
+    `<div class="container" style="--c:var(--k-if)"><div class="head">${iconSVG('wenn')}Wenn rot</div><div class="inner">${mini('huepfen', 'move')}</div></div>` +
+    big('zauber', 'spell', 'Gartenrunde', 'var(--k-spell)');
+
+  const costumes = [['blumenkranz', 'Blumenkranz', 5, 'rosa'], ['hasenohren', 'Hasenohren', 8, 'himmel'], ['zauberhut', 'Zauberhut', 12, 'minze'], ['krone', 'Krone', 15, 'flieder'], ['einhorn', 'Einhorn-Horn', 20, 'rosa'], ['wichtelmuetze', 'Wichtelmütze', 10, 'sonne']];
+  const gear = `<svg viewBox="0 0 20 20" width="16" height="16" style="vertical-align:-3px"><circle cx="10" cy="10" r="6" fill="#FFCB47" stroke="${INK}" stroke-width="2"/><path d="M10 1 v4 M10 15 v4 M1 10 h4 M15 10 h4 M3.6 3.6 l2.8 2.8 M13.6 13.6 l2.8 2.8 M3.6 16.4 l2.8 -2.8 M13.6 6.4 l2.8 -2.8" stroke="${INK}" stroke-width="2.4"/><circle cx="10" cy="10" r="2.2" fill="${INK}"/></svg>`;
+  $('costumeGallery').innerHTML = costumes.map(([id, n, p, c]) => fig(robotSVG({ hat: id, color: c, mood: 'wow' }, n), n, `${gear} ${p} Zahnräder${id === 'wichtelmuetze' ? ', nur im Dezember' : ''}`)).join('');
+
+  const parts = [
+    [{ drive: 'raeder' }, 'Räder', 'Antrieb. Fährt auf Gras und Wegen.', 'von Anfang an'],
+    [{ drive: 'ketten' }, 'Ketten', 'Antrieb. Fährt auch durch Matsch.', 'ab Level 2-2'],
+    [{ drive: 'federn' }, 'Sprungfedern', 'Antrieb. Bringt die Karte Hüpfen: springt über ein Feld.', 'ab Level 2-3'],
+    [{ tool: 'giesskanne' }, 'Gießkanne', 'Werkzeug. Bringt die Karte Gießen.', 'ab Level 1-4'],
+    [{ tool: 'greifzange' }, 'Greifzange', 'Werkzeug. Bringt Aufheben und Ablegen.', 'ab Level 2-1'],
+    [{ back: 'fluegel' }, 'Libellenflügel', 'Rücken. Fliegt über Wasser.', 'ab Level 2-4'],
+    [{ back: 'laterne' }, 'Laterne', 'Rücken. Bringt Leuchten, macht dunkle Felder sichtbar.', 'Welt 3'],
+    [{ back: 'rucksack' }, 'Rucksack', 'Rücken. Trägt zwei Dinge auf einmal.', 'Welt 3'],
+    [{ tool: 'schaufel' }, 'Schaufel', 'Werkzeug. Bringt Graben: findet vergrabene Samen.', 'Welt 3'],
+    [{ head: 'farbauge' }, 'Farbauge', 'Kopf. Sieht Farben, bringt die Wenn-Karte.', 'Welt 4'],
+    [{ tool: 'magnet' }, 'Magnet', 'Werkzeug. Zieht Metallteile heran.', 'Welt 5']
+  ];
+  $('partsGallery').innerHTML = parts.map(([o, n, d, when]) => fig(robotSVG(o, n), n, d, `<br><span class="muted">${when}</span>`)).join('');
+
+  const pal = [['Tinte', '#2B2D42', 'Konturen, Text'], ['Wiese', '#A9DC8F', 'Spielfeld'], ['Himmel', '#9AD7F5', 'Bewegungskarten'], ['Sonne', '#FFD866', 'Aktionskarten'], ['Blüte', '#FF86B0', 'Wenn-Karten, Akzente'], ['Zauber', '#6A4FD0', 'Hervorhebung'], ['Minze', '#7FD8C8', 'Roboter'], ['Nacht', '#24304F', 'Roboter-Gesicht, Wald']];
+  $('paletteGallery').innerHTML = pal.map(([n, c, use]) => `<figure><div class="plate" style="background:${c};min-height:86px;border:2.5px solid ${INK}"></div><figcaption><b>${n}</b>${c}<br>${use}</figcaption></figure>`).join('');
+}
+
+/* ================= Klang-Bedienelemente ================= */
+function updateMusicButtons() {
+  document.querySelectorAll('#musicBoard .btn[data-track]').forEach(b => b.setAttribute('aria-pressed', String(!!music && music.key === b.dataset.track)));
+}
+function initSound() {
+  const list = [['step', 'Schritt'], ['water', 'Gießen'], ['pickup', 'Aufheben'], ['hop', 'Hüpfen'], ['glow', 'Leuchten'], ['bump', 'Stopp („Boing“)'], ['win', 'Geschafft!']];
+  $('sfxBoard').innerHTML = list.map(([k, n]) => `<button class="btn" data-sfx="${k}">${n}</button>`).join('');
+  $('sfxBoard').addEventListener('click', e => { const b = e.target.closest('[data-sfx]'); if (b) sfx(b.dataset.sfx); });
+  $('musicBoard').innerHTML = Object.entries(TRACKS).map(([k, t]) => `<button class="btn" data-track="${k}" aria-pressed="false">♪ ${t.name}</button>`).join('') + `<button class="btn" id="musicStop">Musik aus</button>`;
+  $('musicBoard').addEventListener('click', e => {
+    const b = e.target.closest('.btn'); if (!b) return;
+    if (b.id === 'musicStop') return stopMusic();
+    if (music && music.key === b.dataset.track) return stopMusic();
+    playMusic(b.dataset.track);
+  });
+  $('voiceBtn').onclick = () => speak($('voiceText').value);
+  const info = () => {
+    if (!('speechSynthesis' in window)) { $('voiceInfo').textContent = 'Dieser Browser bietet keine Sprachausgabe an.'; return; }
+    const v = pickVoice();
+    $('voiceInfo').textContent = v ? `Gefundene deutsche Stimme auf diesem Gerät: ${v.name}.` : 'Noch keine deutsche Stimme gefunden. Der Browser nimmt dann seine Standardstimme.';
+  };
+  info();
+  if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', info);
+}
+
+/* ================= Seite ================= */
+function initPage() {
+  document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', async () => {
+    const pre = $(b.dataset.copy);
+    const text = [...pre.childNodes].filter(n => n !== b).map(n => n.textContent).join('').trim();
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } ta.remove();
+    }
+    b.textContent = ok ? 'Kopiert' : 'Bitte markieren';
+    setTimeout(() => b.textContent = 'Kopieren', 1600);
+  }));
+  const links = [...document.querySelectorAll('.toc a.lnk')];
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+    }), { rootMargin: '-30% 0px -65% 0px' });
+    document.querySelectorAll('main section[id]').forEach(s => io.observe(s));
+  }
+}
+
+initGalleries();
+initLab();
+initSound();
+initPage();
+</script>
+</body>
+</html>
