@@ -1,0 +1,15 @@
+{
+  "id": "1-5",
+  "titel": "Drei Blumen",
+  "auftrag": "Gieß alle Blumen.",
+  "raster": [". B . . . .", "R . . . B .", ". . . . B ."],
+  "objekte": {
+    "B": { "art": "blume" }
+  },
+  "ziele": [{ "typ": "alleGegossen" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "karten": ["hoch", "runter", "links", "rechts", "giessen"],
+  "kartenplaetze": 10,
+  "bonus": 7,
+  "referenzloesung": ["rechts", "giessen", "rechts", "rechts", "giessen", "runter", "giessen"]
+}

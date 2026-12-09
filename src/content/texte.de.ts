@@ -1,3 +1,5 @@
+import type { KartenId, StoppGrund } from '../core';
+
 /**
  * Alle Spieltexte an einem Ort. Regeln (siehe docs/stil.md):
  * höchstens acht Wörter pro Satz, einfache Wörter, du-Form, freundlich.
@@ -13,6 +15,84 @@ export const TEXTE = {
   allgemein: {
     zurueck: 'Zurück',
     eltern: 'Eltern',
+    vorlesen: 'Vorlesen',
   },
   drehen: 'Bitte dreh das Tablet.',
+  auswahl: {
+    frage: 'Wohin fährt dein Roboter?',
+    gesperrt: 'Erst das Level davor schaffen.',
+  },
+  level: {
+    los: 'Los',
+    schritt: 'Schritt',
+    neustart: 'Neustart',
+    langsam: 'Langsam',
+    schnell: 'Schnell',
+    karten: 'Karten',
+    programm: 'Dein Programm',
+    leer: 'Leg zuerst Karten in dein Programm.',
+    voll: 'Die Leiste ist voll.',
+    entfernen: 'Antippen zum Entfernen',
+    geschafft: 'Geschafft! Super programmiert!',
+    bonus: 'Bonus-Stern! So wenige Karten!',
+    bonusTipp: 'Geht es mit weniger Karten?',
+    weiter: 'Weiter',
+    nochmal: 'Nochmal',
+    auswahl: 'Alle Level',
+    alleGeschafft: 'Du hast alle Level geschafft!',
+  },
+} as const;
+
+export const KARTEN_NAMEN: Readonly<Record<KartenId, string>> = {
+  hoch: 'Hoch',
+  runter: 'Runter',
+  links: 'Links',
+  rechts: 'Rechts',
+  huepf_hoch: 'Hüpf hoch',
+  huepf_runter: 'Hüpf runter',
+  huepf_links: 'Hüpf links',
+  huepf_rechts: 'Hüpf rechts',
+  giessen: 'Gießen',
+  aufheben: 'Aufheben',
+  ablegen: 'Ablegen',
+  leuchten: 'Leuchten',
+  wiederhole: 'Wiederhole',
+};
+
+/** Was der Roboter sagt, wenn er stehen bleibt. Ich-Form, freundlich, ohne Schuld. */
+export const STOPP_TEXTE: Readonly<Record<StoppGrund, string>> = {
+  rand: 'Hier ist der Rand.',
+  stein: 'Autsch, ein Stein!',
+  hecke: 'Die Hecke ist zu hoch.',
+  wasser: 'Ich kann nicht schwimmen!',
+  matsch: 'Hier bleibe ich im Matsch stecken.',
+  objekt: 'Da ist etwas im Weg.',
+  nichtsZuGiessen: 'Hier ist keine durstige Blume.',
+  nichtsZumAufheben: 'Hier liegt nichts zum Aufheben.',
+  haendeVoll: 'Ich trage schon eine Möhre.',
+  nichtsInDerHand: 'Ich trage gerade nichts.',
+  keinHungrigerHase: 'Hier wartet kein hungriger Hase.',
+  nichtsZumLeuchten: 'Hier ist keine Laterne aus.',
+  karteBrauchtTeil: 'Dafür fehlt mir ein Teil.',
+};
+
+export const SONSTIGE_MELDUNGEN = {
+  landung: 'Da kann ich nicht landen.',
+  schrittgrenze: 'Puh, so viele Schritte! Ich brauche Pause.',
+  nichtFertig: 'Ich bin fertig. Aber das Ziel fehlt noch.',
+} as const;
+
+/** Texte je Aussehen eines Objekts. */
+export const OBJEKT_TEXTE: Readonly<Record<string, { imWeg: string; nichtDa?: string }>> = {
+  blume: { imWeg: 'Vorsicht, nicht auf die Blume!', nichtDa: 'Ich bin noch nicht bei der Blume.' },
+  pilz: { imWeg: 'Den Pilz will ich nicht umfahren.', nichtDa: 'Ich bin noch nicht beim Pilz.' },
+  moehre: { imWeg: 'Da liegt eine Möhre.' },
+  hasenbau: { imWeg: 'Da wohnt ein Hase.' },
+  laterne: { imWeg: 'Da steht eine Laterne.' },
+};
+
+export const OFFENE_ZIEL_TEXTE = {
+  alleGegossen: 'Eine Blume hat noch Durst.',
+  alleSatt: 'Ein Hase hat noch Hunger.',
+  alleAn: 'Eine Laterne ist noch aus.',
 } as const;

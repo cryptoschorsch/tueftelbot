@@ -1,0 +1,15 @@
+{
+  "id": "1-2",
+  "titel": "Um die Ecke",
+  "auftrag": "Fahr zum Pilz.",
+  "raster": ["R . . . .", ". . . . .", ". . . P ."],
+  "objekte": {
+    "P": { "art": "ding", "aussehen": "pilz", "id": "pilz" }
+  },
+  "ziele": [{ "typ": "neben", "objekt": "pilz" }],
+  "ausruestung": { "antrieb": "raeder" },
+  "karten": ["rechts", "runter"],
+  "kartenplaetze": 6,
+  "bonus": 4,
+  "referenzloesung": ["rechts", "rechts", "runter", "runter"]
+}

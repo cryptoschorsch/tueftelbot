@@ -1,0 +1,15 @@
+{
+  "id": "1-3",
+  "titel": "Steine im Weg",
+  "auftrag": "Fahr um die Steine zur Blume.",
+  "raster": [". . . . . .", "R s s . B .", ". . . . . ."],
+  "objekte": {
+    "B": { "art": "blume", "id": "blume" }
+  },
+  "ziele": [{ "typ": "neben", "objekt": "blume" }],
+  "ausruestung": { "antrieb": "raeder" },
+  "karten": ["hoch", "runter", "links", "rechts"],
+  "kartenplaetze": 8,
+  "bonus": 5,
+  "referenzloesung": ["runter", "rechts", "rechts", "rechts", "hoch"]
+}
