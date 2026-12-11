@@ -1,0 +1,15 @@
+{
+  "id": "1-4",
+  "titel": "Durstige Blume",
+  "auftrag": "Gieß die Blume.",
+  "raster": [". . . . .", "R . . B .", ". . s . ."],
+  "objekte": {
+    "B": { "art": "blume" }
+  },
+  "ziele": [{ "typ": "alleGegossen" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "karten": ["hoch", "runter", "links", "rechts", "giessen"],
+  "kartenplaetze": 6,
+  "bonus": 3,
+  "referenzloesung": ["rechts", "rechts", "giessen"]
+}

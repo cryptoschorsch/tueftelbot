@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import '@fontsource/andika/400.css';
 import '@fontsource/andika/700.css';
 import './ui/stil.css';
+import './ui/spiel.css';
 import { App } from './ui/App';
 
 const wurzel = document.getElementById('root');

@@ -1,0 +1,601 @@
+/*
+ * Level-Auswahl und Level-Bildschirm. Ausgelegt auf das Fire HD 10 im Querformat
+ * (etwa 1280 × 672), passt aber auch auf 1024 × 768 und Laptops.
+ * Ohne Nesting, ohne :has(), ohne Container Queries.
+ */
+
+:root {
+  --karte: 72px;
+  --karte-gross: 84px;
+}
+
+/* ---------- Karten ---------- */
+
+.karte {
+  flex: none;
+  width: var(--karte);
+  height: var(--karte);
+  padding: 0;
+  border: 3px solid var(--tinte);
+  border-radius: 16px;
+  background: var(--k-bewegung);
+  box-shadow: 0 4px 0 var(--tinte);
+  display: grid;
+  place-items: center;
+  transition:
+    transform 0.15s var(--federnd),
+    box-shadow 0.12s ease;
+}
+
+.karte svg {
+  width: 72%;
+  height: 72%;
+}
+
+.karte-gross {
+  width: var(--karte-gross);
+  height: var(--karte-gross);
+  border-radius: 18px;
+}
+
+.karte-aktion {
+  background: var(--k-aktion);
+}
+
+.karte-wiederhole {
+  background: var(--k-wiederhole);
+}
+
+.karte:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tinte);
+}
+
+.karte:disabled {
+  cursor: default;
+}
+
+.level-karten .karte:disabled {
+  opacity: 0.55;
+}
+
+.karte-aktiv {
+  transform: translateY(-8px) scale(1.06);
+  box-shadow: 0 0 0 5px var(--sonne);
+}
+
+.karte-fehler {
+  background: var(--fehler);
+  box-shadow: 0 0 0 5px #ffc9ca;
+}
+
+/* ---------- Level-Auswahl ---------- */
+
+.auswahl {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 24px 18px;
+  overflow: hidden;
+}
+
+.auswahl-kopf {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.auswahl-kopf h1 {
+  margin: 0;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.auswahl-kopf .sprechblase {
+  margin: 0 0 0 auto;
+}
+
+.auswahl-weg {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.weg-linie {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 200px;
+  margin-top: -100px;
+}
+
+.auswahl-weg ol {
+  position: relative;
+  width: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.auswahl-weg li {
+  flex: 1 1 0;
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.auswahl-weg li.oben {
+  transform: translateY(-36px);
+}
+
+.auswahl-weg li.unten {
+  transform: translateY(36px);
+}
+
+.level-unter {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.level-stein {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 4px solid var(--tinte);
+  background: var(--papier);
+  box-shadow: 0 6px 0 var(--tinte);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+
+.level-stein:active {
+  transform: translateY(4px);
+}
+
+.level-stein.fertig {
+  background: var(--sonne-hell);
+}
+
+.level-stein.gesperrt {
+  background: #e4e7ee;
+  color: var(--gedaempft);
+  box-shadow: 0 6px 0 var(--gedaempft);
+  border-color: var(--gedaempft);
+}
+
+.level-stein.gesperrt svg {
+  width: 40px;
+  height: 40px;
+}
+
+.level-zahl {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.level-sterne {
+  width: 64px;
+  height: 28px;
+}
+
+.level-titel {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.auswahl-roboter {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 92px;
+  margin: 0 0 4px -46px;
+}
+
+.auswahl-roboter svg {
+  display: block;
+  width: 100%;
+}
+
+.auswahl-hinweis {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  margin: 0;
+}
+
+/* ---------- Level-Bildschirm ---------- */
+
+.level {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 292px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'kopf kopf'
+    'feld karten'
+    'fuss fuss';
+  gap: 10px 14px;
+  padding: 10px 14px;
+  overflow: hidden;
+}
+
+.level-kopf {
+  grid-area: kopf;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auftrag {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--papier);
+  border: 3px solid var(--tinte);
+  border-radius: 22px;
+  padding: 3px 18px 3px 3px;
+}
+
+.auftrag h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.level-marke {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--sonne-hell);
+  border: 3px solid var(--tinte);
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.level-feld {
+  grid-area: feld;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.level-feld > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.meldung {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  margin: 0;
+  max-width: 92%;
+  width: max-content;
+  border-color: var(--fehler);
+  animation: auftauchen 0.25s var(--federnd);
+}
+
+.meldung-oben {
+  top: 6px;
+  bottom: auto;
+}
+
+.level-karten {
+  grid-area: karten;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+}
+
+.steuerkreuz {
+  display: grid;
+  grid-template-columns: repeat(3, var(--karte-gross));
+  grid-template-rows: repeat(3, var(--karte-gross));
+  gap: 8px;
+}
+
+.kreuz-hoch {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.kreuz-links {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.kreuz-rechts {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.kreuz-runter {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.kreuz-leer {
+  border: 3px dashed #c9d8c2;
+  border-radius: 18px;
+}
+
+.aktionen {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tempo {
+  display: flex;
+  border: 3px solid var(--tinte);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--papier);
+}
+
+.tempo button {
+  min-width: 120px;
+  min-height: var(--tipp-min);
+  border: 0;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  color: var(--gedaempft);
+}
+
+.tempo button + button {
+  border-left: 3px solid var(--tinte);
+}
+
+.tempo button.gewaehlt {
+  background: var(--tau);
+  color: var(--tinte);
+}
+
+.tempo svg {
+  width: 30px;
+  height: 24px;
+}
+
+.level-fuss {
+  grid-area: fuss;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.leiste {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 3px solid var(--tinte);
+  border-radius: 22px;
+}
+
+.platz-rahmen {
+  position: relative;
+  display: block;
+}
+
+.platz {
+  display: block;
+  width: var(--karte);
+  height: var(--karte);
+  border: 3px dashed #b9c7b2;
+  border-radius: 16px;
+}
+
+.platz-extra {
+  border-style: dotted;
+  opacity: 0.6;
+}
+
+.bonus-marke {
+  position: absolute;
+  right: -14px;
+  top: -12px;
+  width: 26px;
+  height: 26px;
+  pointer-events: none;
+}
+
+.steuerung {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.steuer-knopf {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 100px;
+  min-height: 84px;
+  padding: 4px 10px;
+  font-size: 18px;
+}
+
+.steuer-knopf svg {
+  width: 32px;
+  height: 32px;
+}
+
+.steuer-los {
+  min-height: 84px;
+  min-width: 140px;
+  padding: 0 22px;
+  font-size: 32px;
+}
+
+.steuer-los svg {
+  width: 36px;
+  height: 36px;
+}
+
+.knopf:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---------- Wassertropfen ---------- */
+
+.tropfen {
+  animation: tropfen 0.7s ease-in infinite;
+}
+
+@keyframes tropfen {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Geschafft ---------- */
+
+.geschafft-hintergrund {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(43, 45, 66, 0.45);
+  display: grid;
+  place-items: center;
+}
+
+.geschafft {
+  background: var(--papier);
+  border: 4px solid var(--tinte);
+  border-radius: 32px;
+  padding: 22px 34px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 640px;
+  animation: auftauchen 0.35s var(--federnd);
+}
+
+.geschafft-sterne {
+  width: 220px;
+  height: 100px;
+}
+
+.stern-auf {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: stern-auf 0.5s var(--federnd) both;
+}
+
+.stern-zwei {
+  animation-delay: 0.35s;
+}
+
+@keyframes stern-auf {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.geschafft-text {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.geschafft-text h2 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+.geschafft-text p {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gedaempft);
+}
+
+.geschafft-knoepfe {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.geschafft-knoepfe .knopf-los {
+  min-height: var(--tipp-min);
+  padding: 0 34px;
+  font-size: 28px;
+}
+
+@keyframes auftauchen {
+  from {
+    transform: translateX(var(--versatz-x, 0)) scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(var(--versatz-x, 0)) scale(1);
+    opacity: 1;
+  }
+}
+
+.meldung {
+  --versatz-x: -50%;
+}
+
+/* ---------- Kleinere Bildschirme ---------- */
+
+@media (max-width: 1100px) {
+  .level {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}

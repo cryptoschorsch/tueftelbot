@@ -1,0 +1,15 @@
+{
+  "id": "1-1",
+  "titel": "Hallo, Roboter!",
+  "auftrag": "Fahr zur Blume.",
+  "raster": [". . . . .", "R . . B .", ". . . . ."],
+  "objekte": {
+    "B": { "art": "blume", "id": "blume" }
+  },
+  "ziele": [{ "typ": "neben", "objekt": "blume" }],
+  "ausruestung": { "antrieb": "raeder" },
+  "karten": ["rechts"],
+  "kartenplaetze": 5,
+  "bonus": 2,
+  "referenzloesung": ["rechts", "rechts"]
+}

@@ -1,29 +1,7 @@
-import { KONTUR, KONTUR_DUENN } from '../farben';
+import { KONTUR } from '../farben';
+import { BluehendeBlume } from '../sprites/Garten';
 import { Roboter, ROBOTER_VIEWBOX, type Laune } from '../sprites/Roboter';
 import { Stern } from '../sprites/Symbole';
-
-/** Blühende Blume, Inhalt für viewBox 0 0 100 100. */
-function BluehendeBlume() {
-  return (
-    <g>
-      <path d="M50 88 V50" stroke="#3E7D5A" strokeWidth={5} />
-      <path d="M50 72 q14 -14 22 -6 q-10 12 -22 6" fill="#6CC070" {...KONTUR_DUENN} />
-      {[0, 72, 144, 216, 288].map((winkel) => (
-        <ellipse
-          key={winkel}
-          cx={50}
-          cy={26}
-          rx={10}
-          ry={15}
-          transform={`rotate(${winkel} 50 40)`}
-          fill="#FF86B0"
-          {...KONTUR_DUENN}
-        />
-      ))}
-      <circle cx={50} cy={40} r={9} fill="#FFCB47" {...KONTUR_DUENN} />
-    </g>
-  );
-}
 
 /** Titelbild: der Roboter auf einer sonnigen Wiese neben einer Blume. */
 export function StartSzene({ laune = 'froh' }: { laune?: Laune }) {
