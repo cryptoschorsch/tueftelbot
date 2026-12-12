@@ -235,7 +235,7 @@ Ein Abend sind etwa zwei Stunden mit Claude Code.
 | 4 Weltkarte, Belohnungen, Schleifen | Weltkarte, Sterne, Zahnräder, Kostüme, Mira, Wiederhole, Löser für Schleifen, Level 1-6 und 3-1 bis 3-3 | 15 Level geprüft, Fortschritt bleibt nach Neuladen                      | Merkt sie, dass Wiederhole Arbeit spart?                                    |
 | 5 Feinschliff                       | Elternbereich, Profile, Einstellungen, Leistung, Offline-Frage für Amazon Kids                          | Läuft stabil im Kids-Profil auf dem Fire                                | –                                                                           |
 | 6 Mehr Welten, Editor               | Wenn-Karten, Zaubersprüche, Level-Editor                                                                | –                                                                       | „Bau ein Level für Papa.“                                                   |
-| 7 Öffentlich                        | Eltern-Konten, Cloud-Speicher, Impressum, Datenschutz                                                   | –                                                                       | –                                                                           |
+| 7 Öffentlich                        | Eltern-Konten, Impressum, Datenschutz (Online-Speicher kam vorgezogen)                                  | –                                                                       | –                                                                           |
 
 ## Später öffentlich
 

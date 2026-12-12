@@ -1,4 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { ohneOnlineSpeicher } from './hilfen';
+
+test.beforeEach(async ({ page }) => {
+  await ohneOnlineSpeicher(page);
+});
 
 test.describe('Startseite', () => {
   test('zeigt Titel und einen großen Los-Knopf @screenshot', async ({ page }, info) => {
@@ -32,7 +37,9 @@ test.describe('Startseite', () => {
 });
 
 test.describe('Elternbereich', () => {
-  test('Rechenaufgabe schützt den Geräte-Check @screenshot', async ({ page }, info) => {
+  test('Rechenaufgabe schützt Elternbereich und Geräte-Check @screenshot', async ({
+    page,
+  }, info) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Eltern' }).click();
     const frage = await page.locator('.frage').textContent();
@@ -46,8 +53,12 @@ test.describe('Elternbereich', () => {
     const [c, d] = (neueFrage ?? '').match(/\d+/g)!.map(Number);
     await page.getByLabel('Ergebnis').fill(String(c! * d!));
     await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(page.getByRole('heading', { name: 'Elternbereich' })).toBeVisible();
+    await page.getByRole('button', { name: 'Geräte-Check öffnen' }).click();
     await expect(page.getByRole('heading', { name: 'Geräte-Check' })).toBeVisible();
     await page.screenshot({ path: `screenshots/${info.project.name}-geraete-check.png` });
+    await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Elternbereich' })).toBeVisible();
     expect(a! * b!).toBeGreaterThan(0);
   });
 

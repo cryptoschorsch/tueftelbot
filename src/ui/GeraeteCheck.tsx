@@ -78,6 +78,42 @@ function speicherFunktioniert(): boolean {
   }
 }
 
+const BESUCH_SCHLUESSEL = 'tueftelbot.check.zuletzt';
+const BESUCH_COOKIE = 'tueftelbot_check';
+
+function zeitText(ms: number): string {
+  return Number.isFinite(ms) ? new Date(ms).toLocaleString('de-DE') : 'unlesbar';
+}
+
+interface Besuch {
+  lokal: string;
+  cookie: string;
+}
+
+let besuch: Besuch | null = null;
+
+/**
+ * Wann wurde der Geräte-Check zuletzt geöffnet, laut localStorage und laut Cookie?
+ * Zeigt, ob der Browser etwas über einen Neustart hinweg behält. Einmal je Seitenaufruf.
+ */
+function letzterBesuch(): Besuch {
+  if (besuch) return besuch;
+  const jetzt = String(Date.now());
+  let lokal = 'nicht lesbar';
+  try {
+    const alt = localStorage.getItem(BESUCH_SCHLUESSEL);
+    lokal = alt ? zeitText(Number(alt)) : 'kein früherer Besuch';
+    localStorage.setItem(BESUCH_SCHLUESSEL, jetzt);
+  } catch {
+    // Gesperrt: bleibt „nicht lesbar“.
+  }
+  const treffer = document.cookie.match(new RegExp(`(?:^|; )${BESUCH_COOKIE}=(\\d+)`));
+  const cookie = treffer?.[1] ? zeitText(Number(treffer[1])) : 'kein früherer Besuch';
+  document.cookie = `${BESUCH_COOKIE}=${jetzt}; max-age=31536000; path=/; SameSite=Lax`;
+  besuch = { lokal, cookie };
+  return besuch;
+}
+
 function browserInfo() {
   const ua = navigator.userAgent;
   return {
@@ -102,6 +138,7 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
   const stimmen = useStimmen();
   const [browser] = useState(browserInfo);
   const [speicher] = useState(speicherFunktioniert);
+  const [vorher] = useState(letzterBesuch);
   const deutsche = stimmen.filter((v) => /^de([-_]|$)/i.test(v.lang));
 
   const [stimmenName, setStimmenName] = useState('');
@@ -175,7 +212,7 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
     ...deutsche.map((v) => `  - ${v.name} (${v.lang})${v.localService ? ', offline' : ', online'}`),
     `Browser-Stimme-Test: ${vorleseStatus.text}`,
     `Web Audio: ${audioVerfuegbar() ? 'ja' : 'nein'}, Ton-Test: ${tonStatus.text}`,
-    `Speicher (localStorage): ${speicher ? 'ja' : 'nein'}`,
+    `Speicher (localStorage): ${speicher ? 'ja' : 'nein'}, letzter Besuch laut localStorage: ${vorher.lokal}, laut Cookie: ${vorher.cookie}`,
     `Service Worker: ${'serviceWorker' in navigator ? 'ja' : 'nein'}, als App gestartet: ${matchMedia('(display-mode: standalone)').matches ? 'ja' : 'nein'}`,
     `Vollbild möglich: ${document.fullscreenEnabled ? 'ja' : 'nein'}`,
     `Prozessorkerne: ${navigator.hardwareConcurrency ?? '–'}, Arbeitsspeicher: ${(navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? '–'} GB`,
@@ -193,12 +230,7 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
   return (
     <main className="eltern-seite">
       <div className="eltern-kopf">
-        <button
-          type="button"
-          className="knopf knopf-rund"
-          aria-label="Zurück zur Startseite"
-          onClick={onZurueck}
-        >
+        <button type="button" className="knopf knopf-rund" aria-label="Zurück" onClick={onZurueck}>
           <ZurueckSymbol />
         </button>
         <h1>Geräte-Check</h1>
@@ -332,9 +364,19 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
             <dd>{browser.webview}</dd>
             <dt>Speichern</dt>
             <dd>{speicher ? 'geht' : 'geht nicht'}</dd>
+            <dt>Letzter Besuch</dt>
+            <dd>
+              localStorage: {vorher.lokal}
+              <br />
+              Cookie: {vorher.cookie}
+            </dd>
             <dt>Offline-fähig</dt>
             <dd>{'serviceWorker' in navigator ? 'ja' : 'nein'}</dd>
           </dl>
+          <p className="pruef-hinweis">
+            Browser schließen und den Geräte-Check neu öffnen. Steht beim letzten Besuch dann kein
+            Zeitpunkt, vergisst der Browser alles. Dann hilft nur der Online-Speicher.
+          </p>
         </section>
       </div>
 

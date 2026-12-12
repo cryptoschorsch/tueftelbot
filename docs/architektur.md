@@ -396,13 +396,28 @@ interface SaveService {
   speichere(stand: Spielstand): void;
 }
 interface Spielstand {
-  version: 1;
+  version: 2;
   level: Record<string, { sterne: 1 | 2; besteKarten: number }>;
-  roboter: { name?: string; farbe: string };
+  roboter: { name?: string; farbe: string; geaendert: number };
 }
 ```
 
-- `LokalerSaveService` nutzt localStorage und prüft mit Zod.
+- `LokalerSaveService` nutzt localStorage und prüft mit Zod. Er merkt sich auch, zu welchem
+  Bildercode der lokale Stand gehört.
+- **Online-Speicher (Bildercode):** Der Kids-Browser auf dem Fire vergisst bei jedem Start den
+  localStorage (ob auch Cookies, zeigt der Geräte-Check). Deshalb meldet sich das Kind nach „Los geht’s“ mit drei von neun
+  Bildern an (`src/save/bildercode.ts`, 729 Codes). `OnlineSpeicher` (`src/save/online.ts`)
+  spricht mit `/api/spielstand` (GET Status, GET Stand, PUT Stand). Die Vercel-Funktion
+  (`api/spielstand.ts`, Logik in `api/_spielstand.ts`) speichert in Upstash Redis
+  (Region Frankfurt) und führt jeden eingehenden Stand mit dem gespeicherten zusammen.
+- **Zusammenführen ohne Verlust:** `verschmelze(a, b)` nimmt je Level die meisten Sterne und die
+  wenigsten Karten; beim Roboter gewinnt der mit dem neueren `geaendert`. Ändert sich nichts,
+  kommt `a` selbst zurück, damit React nicht endlos neu sendet.
+- **Ablauf in der App:** Beim Start fragt sie, ob ein Online-Speicher bereit ist. Wenn ja und kein
+  Code bekannt ist, kommt nach „Los geht’s“ der Bildercode. Jede Änderung geht nach 600 ms an den
+  Server, die Antwort wird eingemischt. Ohne Speicher oder Netz läuft alles lokal weiter.
+- Lokal und in Playwright ersetzt ein Speicher im Arbeitsspeicher die Datenbank (Vite-Plugin in
+  `vite.config.ts`).
 - **Migration von Anfang an:** `migriere(roh)` hebt jeden alten Stand Schritt für Schritt auf die
   aktuelle Version (Zahnräder, Kostüme, Teile kommen in Etappe 2 und 4 dazu).
 - **Nie Fortschritt verlieren:** Lässt sich ein Stand nicht lesen, wird der Rohtext unter einem

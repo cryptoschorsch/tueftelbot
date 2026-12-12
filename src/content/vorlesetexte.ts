@@ -2,6 +2,7 @@ import { alleTexte } from './lesetext';
 import { sprachSchluessel } from './sprachdateien';
 import { TEILE } from './teile';
 import {
+  BILD_NAMEN,
   KARTEN_NAMEN,
   OBJEKT_TEXTE,
   OFFENE_ZIEL_TEXTE,
@@ -20,6 +21,7 @@ export const SPIELTEXT_QUELLEN = {
   OBJEKT_TEXTE,
   OFFENE_ZIEL_TEXTE,
   TEILE: TEILE.map((t) => ({ name: t.name, spruch: t.spruch })),
+  BILD_NAMEN,
 };
 
 /**

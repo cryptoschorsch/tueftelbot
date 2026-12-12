@@ -1,4 +1,5 @@
 import type { KartenId, StoppGrund } from '../core';
+import type { BildId } from '../save/bildercode';
 
 /**
  * Alle Spieltexte an einem Ort. Regeln (siehe docs/stil.md):
@@ -17,6 +18,19 @@ export const TEXTE = {
     vorlesen: 'Vorlesen',
   },
   drehen: 'Bitte dreh das Tablet.',
+  anmelden: {
+    frage: 'Wer spielt? Tippe deine drei Bilder.',
+    loeschen: 'Bild weg',
+    suche: 'Ich suche deinen Roboter.',
+    hallo: 'Da bist du ja wieder!',
+    unbekannt: 'Diese Bilder kenne ich noch nicht.',
+    neuFrage: 'Bist du neu hier?',
+    neu: 'Neu anfangen',
+    nochmal: 'Nochmal',
+    merken: 'Merk dir deine drei Bilder gut!',
+    keinNetz: 'Ich finde den Speicher gerade nicht.',
+    ohne: 'Ohne Speichern spielen',
+  },
   auswahl: {
     frage: 'Wohin fährt dein Roboter?',
     gesperrt: 'Erst das Level davor schaffen.',
@@ -99,3 +113,16 @@ export const OFFENE_ZIEL_TEXTE = {
   alleSatt: 'Ein Hase hat noch Hunger.',
   alleAn: 'Eine Laterne ist noch aus.',
 } as const;
+
+/** Namen der Bilder im Bildercode. */
+export const BILD_NAMEN: Readonly<Record<BildId, string>> = {
+  blume: 'Blume',
+  pilz: 'Pilz',
+  stern: 'Stern',
+  sonne: 'Sonne',
+  herz: 'Herz',
+  mond: 'Mond',
+  moehre: 'Möhre',
+  tropfen: 'Tropfen',
+  apfel: 'Apfel',
+};

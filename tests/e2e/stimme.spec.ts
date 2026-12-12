@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { ohneOnlineSpeicher } from './hilfen';
 
 const VERZEICHNIS = JSON.parse(
   readFileSync(join(process.cwd(), 'src/content/sprachdateien.json'), 'utf8'),
@@ -18,6 +19,7 @@ function browserStimmeGenutzt(page: Page): Promise<number> {
 
 test.describe('Vorlesen mit Sprachdateien', () => {
   test.beforeEach(async ({ page }) => {
+    await ohneOnlineSpeicher(page);
     // Die Browser-Stimme darf nicht einspringen, wenn es eine Sprachdatei gibt.
     await page.addInitScript(() => {
       const w = window as unknown as { browserStimme: number };

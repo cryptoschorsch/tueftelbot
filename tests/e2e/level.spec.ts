@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
+import { ohneOnlineSpeicher } from './hilfen';
 
 /** Kartennamen wie in src/content/texte.de.ts (KARTEN_NAMEN). */
 const NAMEN: Record<string, string> = {
@@ -59,6 +60,11 @@ async function allesFreischalten(page: Page) {
 }
 
 test.use({ reducedMotion: 'reduce' });
+
+// Diese Tests prüfen das Spiel selbst; den Online-Speicher prüft online.spec.ts.
+test.beforeEach(async ({ page }) => {
+  await ohneOnlineSpeicher(page);
+});
 
 test.describe('Welt 1 durchspielen', () => {
   test('alle Level mit der Referenzlösung schaffen @screenshot', async ({ page }, info) => {
