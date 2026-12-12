@@ -21,6 +21,8 @@ Ursprünglicher Plan mit Design-Studien: docs/umsetzungsplan.html.
 ## Harte Regeln
 
 - Alle Grafiken entstehen als Code (SVG-Komponenten). Keine fremden Bilder oder Sprites.
+  App-Symbole und Vorschaubild (PNG) werden daraus erzeugt: `npm run icons`
+  (src/render/szenen/AppBild.tsx).
 - Alle Geräusche und Musik entstehen mit der Web Audio API. Keine Audiodateien für Klang.
   Einzige Ausnahme sind die Sprachdateien fürs Vorlesen (siehe nächster Punkt).
 - Schrift: Andika, selbst gehostet über @fontsource. Keine externen CDNs zur Laufzeit.

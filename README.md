@@ -35,6 +35,9 @@ npm run test:e2e   # Browser-Tests auf drei Bildschirmgrößen, Screenshots in s
   Vorschau-Adressen sind passwortgeschützt und funktionieren im Kids-Profil nicht.
 - Geräte-Check: Startseite → „Eltern“ → Rechenaufgabe, oder direkt `…/#geraete-check`.
   Er zeigt Bildschirmgröße und Ton und testet die Spielstimme. Den Bericht kann man kopieren.
+- Das Bild der Kachel im Kids-Profil kommt aus den Symbolen der Seite (`apple-touch-icon.png`,
+  Manifest, Vorschaubild). Nach einer Änderung die Website im Elternportal einmal entfernen und
+  neu hinzufügen, damit Amazon das Bild neu lädt.
 - Die eingebaute Browser-Stimme ist im Kids-Profil gesperrt. Deshalb liest das Spiel aus
   mitgelieferten Sprachdateien vor (siehe unten).
 
@@ -49,6 +52,14 @@ npm run vertonen   # nur auf dem Mac: Stimme „Anna (Premium)“ und lame (brew
 Das Skript erzeugt nur fehlende Dateien und löscht alte. Danach `public/stimme` und
 `src/content/sprachdateien.json` committen. Solange eine Datei fehlt, schlagen Test und Build fehl.
 Spricht Anna ein Wort falsch, hilft ein Eintrag in `AUSSPRACHE` in `scripts/vertonen.ts`.
+
+## App-Symbole
+
+Symbol und Vorschaubild entstehen aus den SVG-Komponenten in `src/render/szenen/AppBild.tsx`:
+
+```bash
+npm run icons      # schreibt favicon.ico, apple-touch-icon.png und public/icons/*.png
+```
 
 ## Neues Level anlegen
 
