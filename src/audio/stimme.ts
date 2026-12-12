@@ -1,81 +1,112 @@
+import { sprachDatei } from '../content/sprachdateien';
+import { browserVorlesen, browserVorlesenAbbrechen } from './browserStimme';
+import { audioStarten, type AudioWege } from './kontext';
+
 /**
- * Vorlese-Dienst auf der Web Speech API.
+ * Vorlese-Dienst des Spiels.
  *
- * Die Qualität hängt stark vom Gerät ab. Auf dem Fire HD 10 ist noch offen,
- * ob der Browser überhaupt eine deutsche Stimme anbietet; das zeigt der
- * Geräte-Check (#geraete-check).
+ * Jeder Spieltext liegt als MP3 vor (public/stimme, erzeugt mit `npm run vertonen`) und wird
+ * über den gemeinsamen Audio-Kontext abgespielt. So klingt die Stimme auf jedem Gerät gleich,
+ * auch auf dem Fire HD 10, wo die Web Speech API gesperrt ist. Fehlt zu einem Text die Datei,
+ * springt die Browser-Stimme ein, falls es eine gibt.
  */
 
-const BEVORZUGTE_NAMEN = /Anna|Petra|Katja|Hedda|Helena|Marlene|Vicki|Google/i;
+/** Wie ein Text vorgelesen wurde. */
+export type Vorgelesen = 'datei' | 'browser' | 'stumm' | 'abgebrochen';
 
-export function vorlesenMoeglich(): boolean {
-  return (
-    typeof window !== 'undefined' &&
-    'speechSynthesis' in window &&
-    'SpeechSynthesisUtterance' in window
-  );
-}
+/** Zählt Vorlese-Aufträge. Ein neuer Auftrag macht alle älteren ungültig. */
+let auftrag = 0;
+let quelle: AudioBufferSourceNode | null = null;
+const puffer = new Map<string, Promise<AudioBuffer | null>>();
 
-export function alleStimmen(): SpeechSynthesisVoice[] {
-  return vorlesenMoeglich() ? window.speechSynthesis.getVoices() : [];
-}
-
-export function deutscheStimmen(): SpeechSynthesisVoice[] {
-  return alleStimmen().filter((v) => /^de([-_]|$)/i.test(v.lang));
-}
-
-export function besteDeutscheStimme(): SpeechSynthesisVoice | null {
-  const de = deutscheStimmen();
-  const ausDeutschland = de.filter((v) => /^de[-_]DE/i.test(v.lang));
-  return (
-    ausDeutschland.find((v) => BEVORZUGTE_NAMEN.test(v.name)) ?? ausDeutschland[0] ?? de[0] ?? null
-  );
-}
-
-/** Ruft `rueckruf` auf, sobald der Browser seine Stimmenliste (neu) geladen hat. */
-export function beiStimmenAenderung(rueckruf: () => void): () => void {
-  if (!vorlesenMoeglich()) return () => {};
-  const synth = window.speechSynthesis;
-  // Ältere Android-WebViews kennen addEventListener hier nicht.
-  if (typeof synth.addEventListener === 'function') {
-    synth.addEventListener('voiceschanged', rueckruf);
-    return () => synth.removeEventListener('voiceschanged', rueckruf);
-  }
-  const vorher = synth.onvoiceschanged;
-  synth.onvoiceschanged = rueckruf;
-  return () => {
-    synth.onvoiceschanged = vorher;
-  };
-}
-
-export interface VorleseOptionen {
-  /** `null` heißt: Standardstimme des Browsers. Weggelassen: beste deutsche Stimme. */
-  stimme?: SpeechSynthesisVoice | null;
-  tempo?: number;
-  tonhoehe?: number;
-}
-
-/** Liest einen Text vor. Bricht vorher laufendes Vorlesen ab. */
-export function vorlesen(text: string, o: VorleseOptionen = {}): Promise<void> {
-  return new Promise((fertig) => {
-    if (!vorlesenMoeglich()) {
-      fertig();
-      return;
-    }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const satz = new SpeechSynthesisUtterance(text);
-    satz.lang = 'de-DE';
-    const stimme = o.stimme === undefined ? besteDeutscheStimme() : o.stimme;
-    if (stimme) satz.voice = stimme;
-    satz.rate = o.tempo ?? 0.92;
-    satz.pitch = o.tonhoehe ?? 1.1;
-    satz.onend = () => fertig();
-    satz.onerror = () => fertig();
-    synth.speak(satz);
+function dekodiere(kontext: BaseAudioContext, daten: ArrayBuffer): Promise<AudioBuffer> {
+  // Die Rückruf-Form läuft auch in älteren Android-WebViews.
+  return new Promise((ok, fehler) => {
+    void kontext.decodeAudioData(daten, ok, fehler);
   });
 }
 
+function lade(kontext: BaseAudioContext, adresse: string): Promise<AudioBuffer | null> {
+  let geladen = puffer.get(adresse);
+  if (!geladen) {
+    geladen = fetch(adresse)
+      .then((antwort) => {
+        if (!antwort.ok) throw new Error(`${adresse}: ${antwort.status}`);
+        return antwort.arrayBuffer();
+      })
+      .then((daten) => dekodiere(kontext, daten))
+      .catch(() => {
+        // Beim nächsten Mal neu versuchen, etwa nach einem kurzen Netz-Aussetzer.
+        puffer.delete(adresse);
+        return null;
+      });
+    puffer.set(adresse, geladen);
+  }
+  return geladen;
+}
+
+function spiele(wege: AudioWege, daten: AudioBuffer): Promise<void> {
+  return new Promise((fertig) => {
+    const q = wege.kontext.createBufferSource();
+    q.buffer = daten;
+    q.connect(wege.sprache);
+    let vorbei = false;
+    const ende = () => {
+      if (vorbei) return;
+      vorbei = true;
+      window.clearTimeout(notfall);
+      q.disconnect();
+      if (quelle === q) quelle = null;
+      fertig();
+    };
+    // Falls `ended` ausbleibt (etwa bei schlafendem Kontext), nicht ewig warten.
+    const notfall = window.setTimeout(ende, (daten.duration + 1.5) * 1000);
+    q.onended = ende;
+    quelle = q;
+    q.start();
+  });
+}
+
+/**
+ * Liest einen Text vor, bei einer Liste die Sätze nacheinander. Bricht vorher laufendes
+ * Vorlesen ab. Aus einem Tipp heraus aufrufen, damit der Ton starten darf.
+ */
+export async function vorlesen(text: string | readonly string[]): Promise<Vorgelesen> {
+  vorlesenAbbrechen();
+  const meinAuftrag = auftrag;
+  const saetze = typeof text === 'string' ? [text] : text;
+  let ergebnis: Vorgelesen = 'stumm';
+
+  for (const satz of saetze) {
+    const adresse = sprachDatei(satz);
+    // audioStarten läuft für den ersten Satz noch synchron im Tipp, so darf der Ton starten.
+    const wege = adresse ? audioStarten() : null;
+    const daten = adresse && wege ? await lade(wege.kontext, adresse) : null;
+    if (meinAuftrag !== auftrag) return 'abgebrochen';
+
+    if (wege && daten) {
+      await spiele(wege, daten);
+      ergebnis = 'datei';
+    } else {
+      if (!adresse && import.meta.env.DEV) {
+        console.warn(`Keine Sprachdatei für „${satz}“. Bitte \`npm run vertonen\` ausführen.`);
+      }
+      if ((await browserVorlesen(satz)) && ergebnis === 'stumm') ergebnis = 'browser';
+    }
+    if (meinAuftrag !== auftrag) return 'abgebrochen';
+  }
+  return ergebnis;
+}
+
 export function vorlesenAbbrechen(): void {
-  if (vorlesenMoeglich()) window.speechSynthesis.cancel();
+  auftrag += 1;
+  if (quelle) {
+    try {
+      quelle.stop();
+    } catch {
+      // Schon zu Ende: nichts zu tun.
+    }
+    quelle = null;
+  }
+  browserVorlesenAbbrechen();
 }

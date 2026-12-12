@@ -34,9 +34,24 @@ npm run test:e2e   # Browser-Tests auf drei Bildschirmgrößen, Screenshots in s
 - Im Amazon-Elternportal die **Produktions-Adresse** von Vercel als Website freigeben.
   Vorschau-Adressen sind passwortgeschützt und funktionieren im Kids-Profil nicht.
 - Geräte-Check: Startseite → „Eltern“ → Rechenaufgabe, oder direkt `…/#geraete-check`.
-  Er zeigt Bildschirmgröße, Ton und vorhandene deutsche Stimmen. Den Bericht kann man kopieren.
+  Er zeigt Bildschirmgröße und Ton und testet die Spielstimme. Den Bericht kann man kopieren.
+- Die eingebaute Browser-Stimme ist im Kids-Profil gesperrt. Deshalb liest das Spiel aus
+  mitgelieferten Sprachdateien vor (siehe unten).
+
+## Texte vertonen
+
+Jeder Spieltext liegt als MP3 in `public/stimme`. Nach neuen oder geänderten Texten:
+
+```bash
+npm run vertonen   # nur auf dem Mac: Stimme „Anna (Premium)“ und lame (brew install lame)
+```
+
+Das Skript erzeugt nur fehlende Dateien und löscht alte. Danach `public/stimme` und
+`src/content/sprachdateien.json` committen. Solange eine Datei fehlt, schlagen Test und Build fehl.
+Spricht Anna ein Wort falsch, hilft ein Eintrag in `AUSSPRACHE` in `scripts/vertonen.ts`.
 
 ## Neues Level anlegen
 
 Eine JSON-Datei in `src/content/welten/<welt>/`, Eintrag in deren `welt.json`, fertig.
 Der Test prüft Format, Lösbarkeit, Referenzlösung, Bonus-Grenze und Satzlänge der Texte.
+Danach `npm run vertonen`, damit Titel und Auftrag vorgelesen werden können.

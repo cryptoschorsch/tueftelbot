@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { alleTexte, pruefeLesetext, saetze, woerter } from '../../src/content/lesetext';
-import {
-  KARTEN_NAMEN,
-  OBJEKT_TEXTE,
-  OFFENE_ZIEL_TEXTE,
-  SONSTIGE_MELDUNGEN,
-  STOPP_TEXTE,
-  TEXTE,
-} from '../../src/content/texte.de';
-import { TEILE } from '../../src/content/teile';
+import { SPIELTEXT_QUELLEN } from '../../src/content/vorlesetexte';
 
 describe('Lesetext-Regeln', () => {
   it('zerlegt Text in Sätze und Wörter', () => {
@@ -28,16 +20,7 @@ describe('Lesetext-Regeln', () => {
 });
 
 describe('Alle Spieltexte sind leicht zu lesen', () => {
-  const quellen = {
-    TEXTE,
-    KARTEN_NAMEN,
-    STOPP_TEXTE,
-    SONSTIGE_MELDUNGEN,
-    OBJEKT_TEXTE,
-    OFFENE_ZIEL_TEXTE,
-    TEILE: TEILE.map((t) => ({ name: t.name, spruch: t.spruch })),
-  };
-  for (const { pfad, text } of alleTexte(quellen)) {
+  for (const { pfad, text } of alleTexte(SPIELTEXT_QUELLEN)) {
     it(pfad, () => {
       expect(pruefeLesetext(text)).toEqual([]);
     });

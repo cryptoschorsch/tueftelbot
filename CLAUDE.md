@@ -21,10 +21,14 @@ Ursprünglicher Plan mit Design-Studien: docs/umsetzungsplan.html.
 ## Harte Regeln
 
 - Alle Grafiken entstehen als Code (SVG-Komponenten). Keine fremden Bilder oder Sprites.
-- Alle Geräusche und Musik entstehen mit der Web Audio API. Keine Audiodateien.
+- Alle Geräusche und Musik entstehen mit der Web Audio API. Keine Audiodateien für Klang.
+  Einzige Ausnahme sind die Sprachdateien fürs Vorlesen (siehe nächster Punkt).
 - Schrift: Andika, selbst gehostet über @fontsource. Keine externen CDNs zur Laufzeit.
 - Oberfläche auf Deutsch. Höchstens 8 Wörter pro Satz, einfache Wörter.
-  Jeder Spieltext hat einen Vorlesen-Knopf (Web Speech API).
+  Jeder Spieltext hat einen Vorlesen-Knopf. Vorgelesen wird aus MP3-Dateien in public/stimme,
+  denn das Fire-Kinderprofil sperrt die Web Speech API. Nach neuen oder geänderten Texten
+  `npm run vertonen` ausführen (nur auf dem Mac, Stimme „Anna (Premium)“) und die Dateien
+  committen. Ein Test schlägt fehl, solange eine Datei fehlt.
   Alle Spieltexte liegen in src/content/texte.de.ts oder in den Level-Dateien.
 - Jede Schaltfläche mindestens 64 × 64 px. Alles per Tippen bedienbar, Ziehen ist optional.
 - Keine Zeitlimits, keine Leben, kein Game Over. Fehler sind Hinweise, keine Strafen.
