@@ -1,3 +1,4 @@
+import { istBildercode, type Bildercode } from './bildercode';
 import { migriere, neuerSpielstand, type Spielstand } from './spielstand';
 
 export interface SaveService {
@@ -6,10 +7,12 @@ export interface SaveService {
 }
 
 /** Das Nötigste von localStorage, damit Tests einen Ersatz geben können. */
-export type Speicher = Pick<Storage, 'getItem' | 'setItem'>;
+export type Speicher = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 export const SCHLUESSEL = 'tueftelbot.spielstand';
 export const SICHERUNG = 'tueftelbot.spielstand.sicherung';
+/** Zu welchem Bildercode der lokale Stand gehört. Fehlt er, gehört der Stand noch niemandem. */
+export const CODE_SCHLUESSEL = 'tueftelbot.bildercode';
 
 /**
  * Speichert im Browser. Nie Fortschritt verlieren: Ist ein Stand kaputt,
@@ -36,6 +39,24 @@ export class LokalerSaveService implements SaveService {
 
   speichere(stand: Spielstand): void {
     this.schreib(SCHLUESSEL, JSON.stringify(stand));
+  }
+
+  /** Der Bildercode, zu dem der lokale Stand gehört, falls das Gerät ihn behalten hat. */
+  ladeCode(): Bildercode | null {
+    const code = this.lies(CODE_SCHLUESSEL);
+    return istBildercode(code) ? code : null;
+  }
+
+  speichereCode(code: Bildercode | null): void {
+    if (code) {
+      this.schreib(CODE_SCHLUESSEL, code);
+      return;
+    }
+    try {
+      this.speicher?.removeItem(CODE_SCHLUESSEL);
+    } catch {
+      // Wie beim Schreiben: Ohne Speicher läuft das Spiel trotzdem.
+    }
   }
 
   private lies(schluessel: string): string | null {
