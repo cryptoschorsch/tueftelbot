@@ -1,5 +1,5 @@
 /**
- * Gemeinsamer Audio-Kontext mit getrennten Reglern für Effekte und Musik.
+ * Gemeinsamer Audio-Kontext mit getrennten Reglern für Effekte, Musik und Sprache.
  *
  * Browser (iPad, Silk auf dem Fire) erlauben Ton erst nach einem Tipp.
  * Deshalb wird der Kontext erst in `audioStarten()` angelegt, das aus einem
@@ -10,6 +10,7 @@ export interface AudioWege {
   kontext: AudioContext;
   effekte: GainNode;
   musik: GainNode;
+  sprache: GainNode;
 }
 
 let wege: AudioWege | null = null;
@@ -44,7 +45,10 @@ export function audioStarten(): AudioWege | null {
     const musik = kontext.createGain();
     musik.gain.value = 0.35;
     musik.connect(haupt);
-    wege = { kontext, effekte, musik };
+    const sprache = kontext.createGain();
+    sprache.gain.value = 1;
+    sprache.connect(haupt);
+    wege = { kontext, effekte, musik, sprache };
   }
   if (wege.kontext.state === 'suspended') void wege.kontext.resume();
   return wege;

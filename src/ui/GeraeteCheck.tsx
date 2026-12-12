@@ -5,9 +5,12 @@ import {
   alleStimmen,
   beiStimmenAenderung,
   besteDeutscheStimme,
-  vorlesen,
+  browserVorlesen,
   vorlesenMoeglich,
-} from '../audio/stimme';
+} from '../audio/browserStimme';
+import { vorlesen } from '../audio/stimme';
+import { SPRACHVERZEICHNIS } from '../content/sprachdateien';
+import { TEXTE } from '../content/texte.de';
 import { ZurueckSymbol } from '../render/sprites/Symbole';
 
 /*
@@ -105,6 +108,8 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
   const [tempo, setTempo] = useState(0.92);
   const [satz, setSatz] = useState('Hallo! Ich bin dein Roboter. Gieß die Blume.');
   const [vorleseStatus, setVorleseStatus] = useState<Status>(UNGETESTET);
+  const [dateiStatus, setDateiStatus] = useState<Status>(UNGETESTET);
+  const anzahlDateien = Object.keys(SPRACHVERZEICHNIS.dateien).length;
   const [tonStatus, setTonStatus] = useState<Status>(UNGETESTET);
   const [kopiert, setKopiert] = useState('');
 
@@ -134,10 +139,27 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
     const wartezeit = window.setTimeout(() => {
       if (!beendet) setVorleseStatus({ text: 'keine Rückmeldung nach 10 Sekunden', gut: false });
     }, 10_000);
-    void vorlesen(satz, { stimme: gewaehlteStimme, tempo }).then(() => {
+    void browserVorlesen(satz, { stimme: gewaehlteStimme, tempo }).then((ok) => {
       beendet = true;
       window.clearTimeout(wartezeit);
-      setVorleseStatus({ text: 'fertig vorgelesen. Klang es gut?', gut: true });
+      setVorleseStatus(
+        ok
+          ? { text: 'fertig vorgelesen. Klang es gut?', gut: true }
+          : { text: 'Fehler beim Vorlesen', gut: false },
+      );
+    });
+  }
+
+  function spielstimmeTesten() {
+    setDateiStatus({ text: 'spielt …', gut: null });
+    void vorlesen(TEXTE.start.unterzeile).then((art) => {
+      const ergebnis: Record<typeof art, Status> = {
+        datei: { text: 'abgespielt. Hast du die Stimme gehört?', gut: true },
+        browser: { text: 'Datei fehlt, die Browser-Stimme sprang ein.', gut: false },
+        stumm: { text: 'nichts abgespielt: keine Datei, keine Browser-Stimme', gut: false },
+        abgebrochen: { text: 'abgebrochen', gut: null },
+      };
+      setDateiStatus(ergebnis[art]);
     });
   }
 
@@ -148,9 +170,10 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
     `Touchpunkte: ${navigator.maxTouchPoints}, grober Zeiger: ${matchMedia('(pointer: coarse)').matches ? 'ja' : 'nein'}`,
     `Chrome-Version: ${browser.chrome}, Silk: ${browser.silk}, WebView: ${browser.webview}`,
     `User-Agent: ${browser.ua}`,
-    `Vorlesen möglich: ${vorlesenMoeglich() ? 'ja' : 'nein'}, Stimmen gesamt: ${stimmen.length}, deutsch: ${deutsche.length}`,
+    `Spielstimme: ${SPRACHVERZEICHNIS.stimme}, ${anzahlDateien} Sprachdateien, Test: ${dateiStatus.text}`,
+    `Browser-Stimme möglich: ${vorlesenMoeglich() ? 'ja' : 'nein'}, Stimmen gesamt: ${stimmen.length}, deutsch: ${deutsche.length}`,
     ...deutsche.map((v) => `  - ${v.name} (${v.lang})${v.localService ? ', offline' : ', online'}`),
-    `Vorlese-Test: ${vorleseStatus.text}`,
+    `Browser-Stimme-Test: ${vorleseStatus.text}`,
     `Web Audio: ${audioVerfuegbar() ? 'ja' : 'nein'}, Ton-Test: ${tonStatus.text}`,
     `Speicher (localStorage): ${speicher ? 'ja' : 'nein'}`,
     `Service Worker: ${'serviceWorker' in navigator ? 'ja' : 'nein'}, als App gestartet: ${matchMedia('(display-mode: standalone)').matches ? 'ja' : 'nein'}`,
@@ -182,7 +205,7 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
       </div>
       <p>
         Diese Seite zeigt, was dieses Gerät kann. Bitte einmal auf dem Tablet deiner Tochter öffnen,
-        beide Tests antippen und den Bericht unten an Claude schicken.
+        die Tests antippen und den Bericht unten an Claude schicken.
       </p>
 
       <div className="pruef-raster">
@@ -218,7 +241,24 @@ export function GeraeteCheck({ onZurueck }: { onZurueck: () => void }) {
         </section>
 
         <section className="pruef-karte">
-          <h2>Vorlesen</h2>
+          <h2>Spielstimme</h2>
+          <dl>
+            <dt>Stimme</dt>
+            <dd>{SPRACHVERZEICHNIS.stimme}</dd>
+            <dt>Sprachdateien</dt>
+            <dd>{anzahlDateien}</dd>
+            <dt>Test</dt>
+            <dd>
+              <StatusText status={dateiStatus} />
+            </dd>
+          </dl>
+          <button type="button" className="knopf knopf-klein" onClick={spielstimmeTesten}>
+            Spielstimme testen
+          </button>
+        </section>
+
+        <section className="pruef-karte">
+          <h2>Browser-Stimme</h2>
           <dl>
             <dt>Sprachausgabe</dt>
             <dd>{vorlesenMoeglich() ? 'vorhanden' : 'fehlt'}</dd>

@@ -373,9 +373,20 @@ verwirrt schauen.
 - Ereignis → Geräusch ist eine Tabelle (`bewegt` → Schritt, Sprung → Hüpfer, `gestoppt` → Boing,
   `gegossen` → Wasser, `geschafft` → Fanfare). Etappe 1 bringt diese Grundgeräusche plus
   Tippen; Synthesizer, Musik und Sequencer folgen in Etappe 3.
-- Der Vorlese-Dienst bevorzugt eine deutsche Stimme. Der Auftrag wird beim Levelstart einmal
-  automatisch vorgelesen, Hinweise des Roboters ebenfalls. Jeder Text hat zusätzlich einen
-  Vorlesen-Knopf. Automatisches Vorlesen wird später im Elternbereich abschaltbar.
+- Der Vorlese-Dienst (`stimme.ts`) spielt vorab erzeugte Sprachdateien ab, über einen eigenen
+  Regler im gemeinsamen Audio-Kontext. Grund: Im Kinderprofil des Fire HD 10 ist die
+  Web Speech API gesperrt. Die Browser-Stimme (`browserStimme.ts`) springt nur ein, wenn zu einem
+  Text keine Datei existiert.
+- Sprachdateien: `npm run vertonen` (scripts/vertonen.ts) sammelt alle Spieltexte über
+  `vorlesetexte()` (feste Texte, Welt-Namen, Level-Titel, Aufträge), erzeugt fehlende MP3s mit
+  `say -v "Anna (Premium)"` und `lame` und schreibt `src/content/sprachdateien.json`
+  (Text → Dateiname). Der Dateiname ist ein Hash aus Stimme, Tempo und Text. Ein Inhaltstest
+  prüft, dass zu jedem Text eine Datei da ist und keine verwaist ist.
+- Mehrere Sätze (etwa im Geschafft-Fenster) werden als Liste übergeben und nacheinander
+  abgespielt, damit jeder Satz einzeln vertont bleibt.
+- Der Auftrag wird beim Levelstart einmal automatisch vorgelesen, Hinweise des Roboters
+  ebenfalls. Jeder Text hat zusätzlich einen Vorlesen-Knopf. Automatisches Vorlesen wird später
+  im Elternbereich abschaltbar.
 
 ## Speichern (`src/save`)
 

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { TEXTE } from '../content/texte.de';
 import * as klang from '../audio/effekte';
 import { vorlesen } from '../audio/stimme';
@@ -16,14 +16,21 @@ export interface GeschafftProps {
 /** Fenster nach einem geschafften Level, mit einem oder zwei Sternen. */
 export function Geschafft({ sterne, onWeiter, onNochmal, onAuswahl }: GeschafftProps) {
   const zusatz = sterne === 2 ? TEXTE.level.bonus : TEXTE.level.bonusTipp;
-  const schluss = onWeiter ? '' : ` ${TEXTE.level.alleGeschafft}`;
-  const text = `${TEXTE.level.geschafft} ${zusatz}${schluss}`;
+  const letztes = onWeiter === null;
+  // Einzelne Sätze, denn zu jedem gibt es eine eigene Sprachdatei.
+  const saetze = useMemo(
+    () =>
+      letztes
+        ? [TEXTE.level.geschafft, zusatz, TEXTE.level.alleGeschafft]
+        : [TEXTE.level.geschafft, zusatz],
+    [zusatz, letztes],
+  );
 
   useEffect(() => {
     klang.stern(0.1);
     if (sterne === 2) klang.stern(0.45);
-    void vorlesen(text);
-  }, [sterne, text]);
+    void vorlesen(saetze);
+  }, [sterne, saetze]);
 
   return (
     <div className="geschafft-hintergrund">
@@ -37,7 +44,7 @@ export function Geschafft({ sterne, onWeiter, onNochmal, onAuswahl }: GeschafftP
           </g>
         </svg>
         <div className="geschafft-text">
-          <VorlesenKnopf text={text} />
+          <VorlesenKnopf text={saetze} />
           <div>
             <h2 id="geschafft-titel">{TEXTE.level.geschafft}</h2>
             <p>{zusatz}</p>

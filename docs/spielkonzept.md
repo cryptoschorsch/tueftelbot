@@ -188,17 +188,18 @@ erscheint.
 
 ## Klang, Musik und Stimme
 
-Kein Ton wird aufgenommen oder heruntergeladen. Die Web Audio API erzeugt alles aus
-Oszillatoren, Rauschen und Lautstärke-Kurven.
+Geräusche und Musik werden nicht aufgenommen oder heruntergeladen. Die Web Audio API erzeugt sie
+aus Oszillatoren, Rauschen und Lautstärke-Kurven. Nur die Stimme kommt aus Dateien (siehe unten).
 
 - Jeder Tipp hat einen leisen Klick, jede Aktion ihren eigenen Ton.
 - Fehler klingen freundlich wie ein „Boing“, nie nach Alarm.
 - Jede Welt hat eine leise Musikschleife in Pentatonik.
 - Musik und Effekte sind getrennt regelbar. Beim Vorlesen wird die Musik leiser.
 - Ton startet erst nach dem ersten Tippen („Los geht’s“).
-- Die Browser-Stimme ist kostenlos, ihre Qualität hängt vom Gerät ab. Auf dem Fire HD 10 ist
-  noch zu prüfen, ob eine deutsche Stimme da ist (Geräte-Check im Elternbereich). Wenn keine
-  überzeugt, können später einmalig Sprachdateien erzeugt und mitgeliefert werden.
+- Stimme: Auf dem Fire HD 10 hat sich gezeigt, dass das Kinderprofil die Browser-Stimme sperrt.
+  Deshalb wird jeder Spieltext einmalig auf dem Mac mit der Stimme „Anna (Premium)“ als MP3
+  erzeugt und mitgeliefert (`npm run vertonen`, etwa 10 KB pro Satz). So klingt sie auf jedem
+  Gerät gleich.
 
 ## Technik
 
@@ -210,7 +211,7 @@ Oszillatoren, Rauschen und Lautstärke-Kurven.
 | Spielwelt    | Eigene Engine auf SVG                      | Scharf auf jedem Display. Teile und Kostüme sind Komponenten.      |
 | Animation    | Eigene Zeitleiste mit Easing               | Ein Programmschritt ergibt eine Animation.                         |
 | Klang        | Web Audio API, eigener Synth und Sequencer | Keine Audiodateien.                                                |
-| Stimme       | Web Speech API                             | Kostenlos, deutsch.                                                |
+| Stimme       | Sprachdateien, vorab mit macOS „Anna“      | Fire-Kinderprofil sperrt die Web Speech API.                       |
 | Daten prüfen | Zod                                        | Jede Level-Datei wird geprüft.                                     |
 | Tests        | Vitest und Playwright                      | Logik-Tests plus Screenshots (Fire HD 10, 1024 × 768, 1440 × 900). |
 | Offline      | PWA mit Service Worker (Etappe 5)          | Im Amazon-Kids-Profil vermutlich nicht nutzbar, noch zu klären.    |
