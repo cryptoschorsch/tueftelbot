@@ -1,0 +1,32 @@
+{
+  "id": "2-4",
+  "titel": "Der Teich",
+  "auftrag": "Flieg zur Möhre. Bring sie zum Hasen.",
+  "raster": [". . . w w w . .", "R . . w M w . .", ". . . w w w . H", ". s . . . . . ."],
+  "objekte": {
+    "M": { "art": "moehre" },
+    "H": { "art": "hasenbau" }
+  },
+  "ziele": [{ "typ": "alleSatt" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "greifzange" },
+  "teile": ["ketten", "fluegel"],
+  "kartenplaetze": 11,
+  "bonus": 9,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "raeder", "werkzeug": "greifzange", "ruecken": "fluegel" },
+    "programm": [
+      "rechts",
+      "rechts",
+      "rechts",
+      "aufheben",
+      "rechts",
+      "rechts",
+      "rechts",
+      "runter",
+      "ablegen"
+    ]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "ruecken": "fluegel" }]
+  }
+}

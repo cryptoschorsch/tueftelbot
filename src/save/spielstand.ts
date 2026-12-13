@@ -68,15 +68,9 @@ export function ergebnisEintragen(
   return { ...stand, level: { ...stand.level, [levelId]: { sterne, besteKarten } } };
 }
 
-/** Ein Level ist offen, wenn es das erste ist oder das davor geschafft wurde. */
-export function istFreigeschaltet(
-  stand: Spielstand,
-  reihenfolge: readonly string[],
-  levelId: string,
-): boolean {
-  const i = reihenfolge.indexOf(levelId);
-  if (i <= 0) return i === 0;
-  return stand.level[reihenfolge[i - 1]!] !== undefined;
+/** Ein Level ist offen, wenn es keinen Vorgänger hat oder der Vorgänger geschafft ist. */
+export function istFreigeschaltet(stand: Spielstand, vorgaenger: string | null): boolean {
+  return vorgaenger === null || stand.level[vorgaenger] !== undefined;
 }
 
 /**

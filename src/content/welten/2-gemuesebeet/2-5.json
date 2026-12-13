@@ -1,0 +1,31 @@
+{
+  "id": "2-5",
+  "titel": "Welches Teil?",
+  "auftrag": "Gieß die zwei Blumen.",
+  "raster": [". . w . . . . .", "R . w . B . w .", ". . w . . . w B", ". . w . . . w ."],
+  "objekte": {
+    "B": { "art": "blume" }
+  },
+  "ziele": [{ "typ": "alleGegossen" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "teile": ["ketten", "federn", "fluegel"],
+  "kartenplaetze": 11,
+  "bonus": 7,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne", "ruecken": "fluegel" },
+    "programm": [
+      "rechts",
+      "rechts",
+      "rechts",
+      "runter",
+      "rechts",
+      "giessen",
+      "rechts",
+      "rechts",
+      "giessen"
+    ]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "antrieb": "federn" }, { "ruecken": "fluegel" }]
+  }
+}

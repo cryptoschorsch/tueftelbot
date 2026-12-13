@@ -1,0 +1,22 @@
+{
+  "id": "2-1",
+  "titel": "Die Werkstatt",
+  "auftrag": "Bring die Möhre zum Hasen.",
+  "raster": [". . . . s . .", "R . M . s . .", ". . . . . . H", ". . s . . . ."],
+  "objekte": {
+    "M": { "art": "moehre" },
+    "H": { "art": "hasenbau" }
+  },
+  "ziele": [{ "typ": "alleSatt" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "teile": ["greifzange"],
+  "kartenplaetze": 10,
+  "bonus": 8,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "raeder", "werkzeug": "greifzange" },
+    "programm": ["rechts", "aufheben", "rechts", "runter", "rechts", "rechts", "rechts", "ablegen"]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "werkzeug": "greifzange" }]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "2-6",
+  "titel": "Großer Erntetag",
+  "auftrag": "Bring beide Möhren zum Hasen.",
+  "raster": [". . . m . . .", "R M . m . . .", ". . . m H . .", ". . . m . M ."],
+  "objekte": {
+    "M": { "art": "moehre" },
+    "H": { "art": "hasenbau", "hunger": 2 }
+  },
+  "ziele": [{ "typ": "alleSatt" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "teile": ["ketten", "greifzange"],
+  "kartenplaetze": 12,
+  "bonus": 10,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "ketten", "werkzeug": "greifzange" },
+    "programm": [
+      "aufheben",
+      "rechts",
+      "rechts",
+      "rechts",
+      "rechts",
+      "ablegen",
+      "rechts",
+      "runter",
+      "aufheben",
+      "ablegen"
+    ]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "antrieb": "ketten", "werkzeug": "greifzange" }]
+  }
+}

@@ -92,13 +92,11 @@ describe('Ergebnisse', () => {
     expect(stand.level['1-1']).toEqual({ sterne: 2, besteKarten: 2 });
   });
 
-  it('schaltet Level der Reihe nach frei', () => {
-    const reihe = ['1-1', '1-2', '1-3'];
+  it('schaltet ein Level frei, wenn der Vorgänger geschafft ist', () => {
     const stand = ergebnisEintragen(neuerSpielstand(), '1-1', 9, 2);
-    expect(istFreigeschaltet(stand, reihe, '1-1')).toBe(true);
-    expect(istFreigeschaltet(stand, reihe, '1-2')).toBe(true);
-    expect(istFreigeschaltet(stand, reihe, '1-3')).toBe(false);
-    expect(istFreigeschaltet(stand, reihe, '7-7')).toBe(false);
+    expect(istFreigeschaltet(stand, null)).toBe(true);
+    expect(istFreigeschaltet(stand, '1-1')).toBe(true);
+    expect(istFreigeschaltet(stand, '1-2')).toBe(false);
   });
 });
 

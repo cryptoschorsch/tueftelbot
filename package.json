@@ -22,7 +22,8 @@
     "screenshots": "playwright test --grep @screenshot",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "vertonen": "node scripts/vertonen.ts",
-    "icons": "node scripts/icons.ts"
+    "icons": "node scripts/icons.ts",
+    "level": "node scripts/level.ts"
   },
   "dependencies": {
     "@fontsource/andika": "^5.3.1",

@@ -53,7 +53,9 @@ export const levelSchema = z.strictObject({
   objekte: z.record(z.string().regex(/^[A-Z]$/), objektSchema).default({}),
   ziele: z.array(zielSchema).min(1),
   ausruestung: ausruestungSchema,
-  teile: z.array(z.string()).optional(),
+  teile: z.array(z.string()).min(1).optional(),
+  /** Freiwilliges Knobel-Level: Es hält den Weg in die nächste Welt nicht auf. */
+  knobel: z.boolean().optional(),
   karten: z.array(kartenId).min(1).optional(),
   wiederholeMal: z.array(mal).min(1).optional(),
   kartenplaetze: z.number().int().min(1).max(MAX_KARTENPLAETZE),

@@ -1,0 +1,31 @@
+{
+  "id": "2-7",
+  "titel": "Matsch oder Hecke?",
+  "auftrag": "Gieß die zwei Blumen.",
+  "knobel": true,
+  "raster": [". . h . . m m .", "R . h . B m m B", ". . h . . m m .", ". . . . . . . ."],
+  "objekte": {
+    "B": { "art": "blume" }
+  },
+  "ziele": [{ "typ": "alleGegossen" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "teile": ["ketten", "federn"],
+  "kartenplaetze": 12,
+  "bonus": 8,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "federn", "werkzeug": "giesskanne" },
+    "programm": [
+      "rechts",
+      "huepf_rechts",
+      "giessen",
+      "huepf_runter",
+      "huepf_rechts",
+      "huepf_rechts",
+      "hoch",
+      "giessen"
+    ]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "antrieb": "ketten" }, { "antrieb": "federn" }]
+  }
+}

@@ -3,9 +3,11 @@ import { sprachSchluessel } from './sprachdateien';
 import { TEILE } from './teile';
 import {
   BILD_NAMEN,
+  hurraSatz,
   KARTEN_NAMEN,
   OBJEKT_TEXTE,
   OFFENE_ZIEL_TEXTE,
+  ROBOTER_NAMEN,
   SONSTIGE_MELDUNGEN,
   STOPP_TEXTE,
   TEXTE,
@@ -20,7 +22,8 @@ export const SPIELTEXT_QUELLEN = {
   SONSTIGE_MELDUNGEN,
   OBJEKT_TEXTE,
   OFFENE_ZIEL_TEXTE,
-  TEILE: TEILE.map((t) => ({ name: t.name, spruch: t.spruch })),
+  TEILE: TEILE.map((t) => ({ name: t.name, spruch: t.spruch, hilfe: t.hilfe })),
+  NAMEN: ROBOTER_NAMEN.map(hurraSatz),
   BILD_NAMEN,
 };
 

@@ -1,0 +1,34 @@
+{
+  "id": "2-8",
+  "titel": "Alles zusammen",
+  "auftrag": "Bring beide Möhren zum Hasen.",
+  "knobel": true,
+  "raster": ["M w . . h . . .", "w w . . h . . .", "R . . . h . H .", ". . . . h . . M"],
+  "objekte": {
+    "M": { "art": "moehre" },
+    "H": { "art": "hasenbau", "hunger": 2 }
+  },
+  "ziele": [{ "typ": "alleSatt" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "teile": ["ketten", "federn", "greifzange", "fluegel"],
+  "kartenplaetze": 12,
+  "bonus": 10,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "federn", "werkzeug": "greifzange", "ruecken": "fluegel" },
+    "programm": [
+      "hoch",
+      "aufheben",
+      "runter",
+      "rechts",
+      "huepf_rechts",
+      "huepf_rechts",
+      "huepf_rechts",
+      "ablegen",
+      "aufheben",
+      "ablegen"
+    ]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "antrieb": "federn", "werkzeug": "greifzange", "ruecken": "fluegel" }]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "2-3",
+  "titel": "Die Hecke",
+  "auftrag": "Spring über die Hecken.",
+  "raster": [". . h . . h .", "R . h . B h .", ". . h . . h B", ". . h . . h ."],
+  "objekte": {
+    "B": { "art": "blume" }
+  },
+  "ziele": [{ "typ": "alleGegossen" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "giesskanne" },
+  "teile": ["ketten", "federn"],
+  "kartenplaetze": 10,
+  "bonus": 7,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "federn", "werkzeug": "giesskanne" },
+    "programm": [
+      "rechts",
+      "huepf_rechts",
+      "giessen",
+      "runter",
+      "runter",
+      "rechts",
+      "huepf_rechts",
+      "giessen"
+    ]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "antrieb": "federn" }]
+  }
+}
