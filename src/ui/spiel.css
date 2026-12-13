@@ -599,3 +599,125 @@
     grid-template-columns: minmax(0, 1fr) 280px;
   }
 }
+
+/* ---------- Anmelden mit Bildercode ---------- */
+
+.anmelden {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 24px 18px;
+  overflow: hidden;
+}
+
+.anmelden .sprechblase {
+  margin: 0;
+}
+
+.anmelden-mitte {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+}
+
+.code-feld {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.code-plaetze {
+  display: flex;
+  gap: 14px;
+}
+
+.code-platz {
+  width: 112px;
+  height: 112px;
+  border: 4px dashed var(--gedaempft);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.5);
+  display: grid;
+  place-items: center;
+}
+
+.code-platz-voll {
+  border: 4px solid var(--tinte);
+  background: var(--papier);
+  animation: auftauchen 0.3s var(--federnd);
+}
+
+.code-platz svg {
+  width: 84px;
+  height: 84px;
+}
+
+.bilder-raster {
+  display: grid;
+  grid-template-columns: repeat(3, 116px);
+  gap: 14px;
+}
+
+.bild-knopf {
+  width: 116px;
+  height: 116px;
+  padding: 10px;
+  border: 3px solid var(--tinte);
+  border-radius: 24px;
+  background: var(--papier);
+  box-shadow: 0 5px 0 var(--tinte);
+  transition: transform 0.12s ease;
+}
+
+.bild-knopf:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--tinte);
+}
+
+.bild-knopf svg {
+  width: 100%;
+  height: 100%;
+}
+
+.anmelden-antwort {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  max-width: 560px;
+}
+
+.anmelden-roboter {
+  width: 180px;
+}
+
+.anmelden-knoepfe {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+@media (max-height: 700px) {
+  .code-platz {
+    width: 100px;
+    height: 100px;
+  }
+
+  .bilder-raster {
+    grid-template-columns: repeat(3, 104px);
+    gap: 12px;
+  }
+
+  .bild-knopf {
+    width: 104px;
+    height: 104px;
+  }
+
+  .anmelden-roboter {
+    width: 120px;
+  }
+}

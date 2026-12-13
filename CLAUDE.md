@@ -48,7 +48,9 @@ Ursprünglicher Plan mit Design-Studien: docs/umsetzungsplan.html.
 - src/content: Level (JSON), Teile, Kostüme, Texte als Daten. Mit Zod geprüft.
 - src/render: SVG-Szene, Sprites als Komponenten, eigene Animations-Zeitleiste.
 - src/audio: Klang, Musik, Vorlese-Dienst.
-- src/ui: Bildschirme. src/save: SaveService-Schnittstelle (jetzt localStorage).
+- src/ui: Bildschirme. src/save: Spielstand, localStorage, Bildercode und Online-Speicher.
+- api/: Vercel-Funktion für den Online-Speicher (Upstash Redis). Importe dort mit `.js`-Endung,
+  und aus src/ nur Dateien ohne weitere Importe (src/save/spielstand.ts, bildercode.ts).
 - Neue Teile, Kostüme und Level dürfen keine Änderung in src/core erfordern.
 - Bezeichner im Code auf Deutsch ohne Umlaute (ae/oe/ue/ss), wie in den Level-Dateien.
   Technische Begriffe von Bibliotheken bleiben, wie sie sind.
