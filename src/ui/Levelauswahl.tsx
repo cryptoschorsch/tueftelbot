@@ -3,6 +3,7 @@ import type { SpielWelt } from '../content/level';
 import { TEXTE } from '../content/texte.de';
 import * as klang from '../audio/effekte';
 import { vorlesen } from '../audio/stimme';
+import { vorgaenger } from '../content/welten';
 import { istFreigeschaltet, type Spielstand } from '../save';
 import { RoboterBild } from '../render/sprites/Roboter';
 import { SchlossSymbol, Stern, ZurueckSymbol } from '../render/sprites/Symbole';
@@ -10,10 +11,27 @@ import { roboterAussehen } from './roboterAussehen';
 import { VorlesenKnopf } from './VorlesenKnopf';
 
 export interface LevelauswahlProps {
+  welten: readonly SpielWelt[];
   welt: SpielWelt;
   stand: Spielstand;
+  onWelt: (nummer: number) => void;
   onLevel: (id: string) => void;
   onZurueck: () => void;
+}
+
+function WeiterSymbol({ zurueck = false }: { zurueck?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d={zurueck ? 'M15 5 L8 12 L15 19' : 'M9 5 L16 12 L9 19'}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={3.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 /** Geschwungener Weg durch die Mitten der Steine, abwechselnd oben und unten. */
@@ -30,13 +48,29 @@ function wegPfad(anzahl: number): string {
   return d;
 }
 
-export function Levelauswahl({ welt, stand, onLevel, onZurueck }: LevelauswahlProps) {
+export function Levelauswahl({
+  welten,
+  welt,
+  stand,
+  onWelt,
+  onLevel,
+  onZurueck,
+}: LevelauswahlProps) {
   const [hinweis, setHinweis] = useState<string | null>(null);
-  const reihe = welt.level.map((l) => l.id);
-  const naechstes = welt.level.find((l) => !stand.level[l.id])?.id;
+  const offen = (id: string) => istFreigeschaltet(stand, vorgaenger(id));
+  const naechstes = welt.level.find((l) => !stand.level[l.id] && offen(l.id))?.id;
+  const index = welten.indexOf(welt);
+  const davor = welten[index - 1];
+  const danach = welten[index + 1];
 
-  function waehle(id: string, offen: boolean) {
-    if (!offen) {
+  function blaettern(nummer: number) {
+    klang.tippen();
+    setHinweis(null);
+    onWelt(nummer);
+  }
+
+  function waehle(id: string, frei: boolean) {
+    if (!frei) {
       klang.hmm();
       setHinweis(TEXTE.auswahl.gesperrt);
       void vorlesen(TEXTE.auswahl.gesperrt);
@@ -82,9 +116,10 @@ export function Levelauswahl({ welt, stand, onLevel, onZurueck }: LevelauswahlPr
         </svg>
         <ol>
           {welt.level.map((level, i) => {
-            const offen = istFreigeschaltet(stand, reihe, level.id);
+            const frei = offen(level.id);
             const sterne = stand.level[level.id]?.sterne ?? 0;
             const nummer = i + 1;
+            const art = level.knobel ? TEXTE.auswahl.knobel : TEXTE.auswahl.level;
             return (
               <li key={level.id} className={i % 2 === 0 ? 'oben' : 'unten'}>
                 {level.id === naechstes && (
@@ -94,11 +129,11 @@ export function Levelauswahl({ welt, stand, onLevel, onZurueck }: LevelauswahlPr
                 )}
                 <button
                   type="button"
-                  className={`level-stein${offen ? '' : ' gesperrt'}${sterne ? ' fertig' : ''}`}
-                  aria-label={`${TEXTE.auswahl.level} ${nummer}: ${offen ? level.titel : TEXTE.auswahl.zu}`}
-                  onClick={() => waehle(level.id, offen)}
+                  className={`level-stein${frei ? '' : ' gesperrt'}${sterne ? ' fertig' : ''}${level.knobel ? ' knobel' : ''}`}
+                  aria-label={`${art} ${nummer}: ${frei ? level.titel : TEXTE.auswahl.zu}`}
+                  onClick={() => waehle(level.id, frei)}
                 >
-                  {offen ? <span className="level-zahl">{nummer}</span> : <SchlossSymbol />}
+                  {frei ? <span className="level-zahl">{nummer}</span> : <SchlossSymbol />}
                 </button>
                 <div className="level-unter">
                   <svg className="level-sterne" viewBox="0 0 64 28" aria-hidden="true">
@@ -112,6 +147,31 @@ export function Levelauswahl({ welt, stand, onLevel, onZurueck }: LevelauswahlPr
           })}
         </ol>
       </div>
+
+      <nav className="welt-wahl">
+        {davor && (
+          <button
+            type="button"
+            className="knopf welt-knopf"
+            aria-label={`${TEXTE.auswahl.weltDavor}: ${davor.name}`}
+            onClick={() => blaettern(davor.nummer)}
+          >
+            <WeiterSymbol zurueck />
+            {davor.name}
+          </button>
+        )}
+        {danach && (
+          <button
+            type="button"
+            className="knopf welt-knopf welt-knopf-danach"
+            aria-label={`${TEXTE.auswahl.weltDanach}: ${danach.name}`}
+            onClick={() => blaettern(danach.nummer)}
+          >
+            {danach.name}
+            <WeiterSymbol />
+          </button>
+        )}
+      </nav>
 
       {hinweis && (
         <p className="sprechblase auswahl-hinweis" role="status">

@@ -36,9 +36,13 @@ async function lege(page: Page, befehle: readonly string[]) {
   }
 }
 
+/** Zur Level-Auswahl von Welt 1. Ist Welt 1 geschafft, zeigt die Auswahl erst Welt 2. */
 async function zurAuswahl(page: Page) {
   await page.goto('/');
   await page.getByRole('button', { name: 'Los geht’s' }).click();
+  const davor = page.getByRole('button', { name: 'Welt davor' });
+  await expect(page.locator('.auswahl h1')).toBeVisible();
+  if (await davor.isVisible()) await davor.click();
   await expect(page.getByRole('heading', { name: 'Wiesengarten' })).toBeVisible();
 }
 
@@ -90,15 +94,21 @@ test.describe('Welt 1 durchspielen', () => {
       if (i < WELT.level.length - 1) {
         await fenster.getByRole('button', { name: 'Weiter' }).click();
       } else {
-        await expect(fenster).toContainText('alle Level geschafft');
+        // Nach Welt 1 geht es in Welt 2 weiter.
+        await expect(fenster.getByRole('button', { name: 'Weiter' })).toBeVisible();
         await page.screenshot({ path: `screenshots/${info.project.name}-geschafft-1-5.png` });
         await fenster.getByRole('button', { name: 'Alle Level', exact: true }).click();
       }
     }
 
-    // Fortschritt bleibt nach dem Neuladen erhalten.
+    // Fortschritt bleibt nach dem Neuladen erhalten, und Welt 2 ist offen.
     await page.reload();
     await page.getByRole('button', { name: 'Los geht’s' }).click();
+    await expect(page.getByRole('heading', { name: 'Gemüsebeet' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Level 1:/ })).not.toHaveAccessibleName(
+      /noch zu/,
+    );
+    await page.getByRole('button', { name: 'Welt davor' }).click();
     await expect(page.getByRole('button', { name: /^Level 5:/ })).not.toHaveAccessibleName(
       /noch zu/,
     );

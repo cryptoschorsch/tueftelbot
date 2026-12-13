@@ -48,6 +48,28 @@ export function wasser(): void {
   );
 }
 
+/** Die Greifzange packt zu: ein kurzes „Plopp“ nach oben. */
+export function aufheben(): void {
+  ton(420, 0, 0.12, { typ: 'sine', lautstaerke: 0.14, bis: 980 });
+  ton(1300, 0.1, 0.05, { typ: 'triangle', lautstaerke: 0.04 });
+}
+
+/** Der Hase knabbert die Möhre. */
+export function mampf(): void {
+  [0, 0.11, 0.22].forEach((t) =>
+    rauschStoss(t, 0.06, { frequenz: 2600, guete: 1.4, lautstaerke: 0.14 }),
+  );
+  ton(784, 0.36, 0.1, { typ: 'triangle', lautstaerke: 0.07 });
+  ton(1047, 0.46, 0.16, { typ: 'triangle', lautstaerke: 0.07 });
+}
+
+/** Ein Teil rastet in der Werkstatt ein. */
+export function einrasten(): void {
+  ton(220, 0, 0.06, { typ: 'square', lautstaerke: 0.06, bis: 160 });
+  rauschStoss(0.01, 0.05, { frequenz: 3200, guete: 2, lautstaerke: 0.1 });
+  ton(880, 0.07, 0.08, { typ: 'triangle', lautstaerke: 0.07 });
+}
+
 /** Kleine Fanfare für ein geschafftes Level. */
 export function geschafft(): void {
   [523, 659, 784].forEach((f, i) => ton(f, i * 0.12, 0.12, { typ: 'square', lautstaerke: 0.07 }));

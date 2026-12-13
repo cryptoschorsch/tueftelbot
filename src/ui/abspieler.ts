@@ -1,6 +1,8 @@
 import {
   ganzerLauf,
   istEnde,
+  type Ausruestung,
+  type EndeEreignis,
   type Ereignis,
   type Feld,
   type KartenPfad,
@@ -8,9 +10,9 @@ import {
   type Roboterfaehigkeiten,
   type Zustand,
 } from '../core';
-import { meldungZumEnde } from '../content/meldungen';
+import { hilfreichesTeil, meldungZumEnde } from '../content/meldungen';
 import { TEXTE } from '../content/texte.de';
-import type { SpielLevel } from '../content/level';
+import { faehigkeitenFuer, type SpielLevel } from '../content/level';
 import * as klang from '../audio/effekte';
 import { vorlesen } from '../audio/stimme';
 import { fahre, freue, huepfe, neige, stosse, wackle } from '../render/szene/bewegungen';
@@ -31,6 +33,8 @@ export interface Anzeige {
   aktiv: KartenPfad | null;
   fehler: KartenPfad | null;
   meldung: string | null;
+  /** Ein Teil aus der Werkstatt, das geholfen hätte, mit dem Satz dazu. */
+  tipp: { teil: string; text: string } | null;
   laune: Laune;
   blick: { x: number; y: number };
   markiert: Feld | null;
@@ -46,6 +50,7 @@ export function grundAnzeige(zustand: Zustand, laufNummer: number): Anzeige {
     aktiv: null,
     fehler: null,
     meldung: null,
+    tipp: null,
     laune: 'froh',
     blick: { x: 2, y: 1 },
     markiert: null,
@@ -93,20 +98,29 @@ export class Abspieler {
   private roboter: SVGGElement | null = null;
 
   private readonly level: SpielLevel;
-  private readonly faehigkeiten: Roboterfaehigkeiten;
+  private ausruestung: Ausruestung;
+  private faehigkeiten: Roboterfaehigkeiten;
   private readonly aendere: (teil: Partial<Anzeige>) => void;
   private readonly beiGeschafft: (karten: number) => void;
 
   constructor(
     level: SpielLevel,
-    faehigkeiten: Roboterfaehigkeiten,
+    ausruestung: Ausruestung,
     aendere: (teil: Partial<Anzeige>) => void,
     beiGeschafft: (karten: number) => void,
   ) {
     this.level = level;
-    this.faehigkeiten = faehigkeiten;
+    this.ausruestung = ausruestung;
+    this.faehigkeiten = faehigkeitenFuer(ausruestung);
     this.aendere = aendere;
     this.beiGeschafft = beiGeschafft;
+  }
+
+  /** Nach der Werkstatt: Der Roboter kann jetzt anderes. Der Lauf beginnt von vorn. */
+  setzeAusruestung(ausruestung: Ausruestung): void {
+    this.ausruestung = ausruestung;
+    this.faehigkeiten = faehigkeitenFuer(ausruestung);
+    this.zuruecksetzen();
   }
 
   setzeRoboter = (el: SVGGElement | null): void => {
@@ -227,6 +241,8 @@ export class Abspieler {
           wasser: e.wirkung === 'gegossen' ? { felder, nr: ++this.effektNummer } : null,
         });
         if (e.wirkung === 'gegossen') klang.wasser();
+        else if (e.wirkung === 'aufgehoben') klang.aufheben();
+        else if (e.wirkung === 'abgelegt') klang.mampf();
         else klang.tippen();
         await neige(zl, el, vorher, ziel, d.wirken);
         if (!gilt()) return;
@@ -252,7 +268,7 @@ export class Abspieler {
           await wackle(zl, el, vorher, d.stoss);
         }
         if (!gilt()) return;
-        this.sage(meldung);
+        this.sage(meldung, e);
         return;
       }
       case 'programmEnde':
@@ -261,7 +277,7 @@ export class Abspieler {
         klang.hmm();
         await wackle(zl, el, e.nachher.roboter, d.stoss);
         if (!gilt()) return;
-        this.sage(meldungZumEnde(e, this.level.geladen));
+        this.sage(meldungZumEnde(e, this.level.geladen), e);
         return;
       }
       case 'geschafft': {
@@ -279,8 +295,10 @@ export class Abspieler {
     }
   }
 
-  private sage(meldung: string | null) {
-    this.aendere({ meldung });
-    if (meldung) void vorlesen(meldung);
+  private sage(meldung: string | null, ende: EndeEreignis) {
+    const teil = hilfreichesTeil(ende, this.level, this.ausruestung);
+    const tipp = teil?.hilfe ? { teil: teil.id, text: teil.hilfe } : null;
+    this.aendere({ meldung, tipp });
+    if (meldung) void vorlesen(tipp ? [meldung, tipp.text] : meldung);
   }
 }

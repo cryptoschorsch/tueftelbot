@@ -1,9 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { vorlesen } from '../audio/stimme';
 import { TEXTE } from '../content/texte.de';
-import { findeLevel, naechstesLevel, WELTEN } from '../content/welten';
+import {
+  ALLE_LEVEL,
+  findeLevel,
+  naechstesLevel,
+  vorgaenger,
+  WELTEN,
+  weltVon,
+} from '../content/welten';
 import {
   ergebnisEintragen,
+  istFreigeschaltet,
   LokalerSaveService,
   neuerSpielstand,
   OnlineSpeicher,
@@ -37,6 +45,14 @@ const SENDE_VERZOEGERUNG_MS = 600;
 const speicher = new LokalerSaveService();
 const online = new OnlineSpeicher();
 
+/** Die Welt mit dem nächsten offenen Level, sonst die letzte. */
+function aktuelleWelt(stand: Spielstand): number {
+  const offen = ALLE_LEVEL.find(
+    (l) => !l.knobel && !stand.level[l.id] && istFreigeschaltet(stand, vorgaenger(l.id)),
+  );
+  return offen?.weltNummer ?? WELTEN[WELTEN.length - 1]!.nummer;
+}
+
 function bildschirmAusAdresse(): Bildschirm {
   return window.location.hash === CHECK_ANKER
     ? { art: 'geraete-check', zurueck: 'start' }
@@ -50,6 +66,7 @@ export function App() {
   const [onlineZustand, setOnlineZustand] = useState<OnlineZustand>('pruefe');
   const [abgleich, setAbgleich] = useState<Abgleich>({ art: 'ruhe' });
   const [tempo, setTempo] = useState<Tempo>('langsam');
+  const [weltNummer, setWeltNummer] = useState<number | null>(null);
 
   useEffect(() => {
     const neu = () => setBildschirm(bildschirmAusAdresse());
@@ -132,6 +149,7 @@ export function App() {
     speicher.speichereCode(null);
     setStand(neuerSpielstand());
     setAbgleich({ art: 'ruhe' });
+    setWeltNummer(null);
   }
 
   function zurStartseite() {
@@ -151,23 +169,36 @@ export function App() {
     setStand((alt) => ergebnisEintragen(alt, levelId, karten, bonus));
   }
 
-  // Version 1 hat eine Welt; die Weltkarte folgt mit Welt 2.
-  const welt = WELTEN[0]!;
+  const benenne = useCallback((name: string) => {
+    setStand((alt) => ({ ...alt, roboter: { ...alt.roboter, name, geaendert: Date.now() } }));
+  }, []);
+
+  function spiele(id: string) {
+    const welt = weltVon(id);
+    if (welt) setWeltNummer(welt.nummer);
+    setBildschirm({ art: 'level', id });
+  }
+
+  // Ohne Wahl zeigt die Auswahl die Welt, in der es gerade weitergeht.
+  const welt = WELTEN.find((w) => w.nummer === (weltNummer ?? aktuelleWelt(stand))) ?? WELTEN[0]!;
 
   function zeigeLevel(id: string) {
     const level = findeLevel(id);
     if (!level) return null;
     const naechstes = naechstesLevel(id);
+    const seineWelt = weltVon(id) ?? welt;
     return (
       <LevelBildschirm
         key={id}
         level={level}
-        nummer={welt.level.findIndex((l) => l.id === id) + 1}
+        nummer={seineWelt.level.findIndex((l) => l.id === id) + 1}
         farbe={stand.roboter.farbe}
+        name={stand.roboter.name}
+        onName={benenne}
         tempo={tempo}
         onTempo={setTempo}
         onErgebnis={(karten) => ergebnis(id, karten, level.bonus)}
-        onWeiter={naechstes ? () => setBildschirm({ art: 'level', id: naechstes.id }) : null}
+        onWeiter={naechstes ? () => spiele(naechstes.id) : null}
         onAuswahl={() => setBildschirm({ art: 'auswahl' })}
       />
     );
@@ -189,9 +220,11 @@ export function App() {
       )}
       {bildschirm.art === 'auswahl' && (
         <Levelauswahl
+          welten={WELTEN}
           welt={welt}
           stand={stand}
-          onLevel={(id) => setBildschirm({ art: 'level', id })}
+          onWelt={setWeltNummer}
+          onLevel={spiele}
           onZurueck={() => setBildschirm({ art: 'start' })}
         />
       )}

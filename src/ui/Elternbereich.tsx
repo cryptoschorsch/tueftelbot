@@ -95,6 +95,8 @@ export function Elternbereich({
             <dd>
               {geschafft} von {alleLevel.length} Leveln, {sterne} Sterne
             </dd>
+            <dt>Roboter</dt>
+            <dd>{stand.roboter.name ?? 'noch ohne Namen'}</dd>
             <dt>Online-Speicher</dt>
             <dd>{speicherText(onlineZustand, code, abgleich)}</dd>
             <dt>Bildercode</dt>
@@ -130,6 +132,7 @@ export function Elternbereich({
                 <li key={l.id}>
                   <span>
                     {l.id} {l.titel}
+                    {l.knobel && ' (Knobel)'}
                   </span>
                   <span>
                     {ergebnis
