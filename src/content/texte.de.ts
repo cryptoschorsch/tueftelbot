@@ -35,7 +35,22 @@ export const TEXTE = {
     frage: 'Wohin fährt dein Roboter?',
     gesperrt: 'Erst das Level davor schaffen.',
     level: 'Level',
+    knobel: 'Knobel-Level',
     zu: 'noch zu',
+    weltDavor: 'Welt davor',
+    weltDanach: 'Nächste Welt',
+  },
+  werkstatt: {
+    knopf: 'Werkstatt',
+    frage: 'Welche Teile soll ich anbauen?',
+    fertig: 'Fertig',
+    nichts: 'Nichts',
+    nameFrage: 'Wie soll ich heißen?',
+    nameAendern: 'Namen ändern',
+    antrieb: 'Antrieb',
+    werkzeug: 'Werkzeug',
+    ruecken: 'Rücken',
+    kopf: 'Kopf',
   },
   level: {
     los: 'Los',
@@ -113,6 +128,26 @@ export const OFFENE_ZIEL_TEXTE = {
   alleSatt: 'Ein Hase hat noch Hunger.',
   alleAn: 'Eine Laterne ist noch aus.',
 } as const;
+
+/** Namen zum Aussuchen. Zu jedem gibt es den Satz aus `hurraSatz` als Sprachdatei. */
+export const ROBOTER_NAMEN: readonly string[] = [
+  'Pixel',
+  'Funki',
+  'Flitzi',
+  'Blinki',
+  'Piepsi',
+  'Schraubi',
+  'Robbi',
+  'Bolzen',
+  'Momo',
+  'Kiki',
+  'Luna',
+  'Tüftel',
+];
+
+export function hurraSatz(name: string): string {
+  return `Hurra, ich heiße ${name}!`;
+}
 
 /** Namen der Bilder im Bildercode. */
 export const BILD_NAMEN: Readonly<Record<BildId, string>> = {

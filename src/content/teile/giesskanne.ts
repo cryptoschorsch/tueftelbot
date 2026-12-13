@@ -5,6 +5,7 @@ export const giesskanne: TeilInhalt = {
   steckplatz: 'werkzeug',
   name: 'Gießkanne',
   spruch: 'Damit kann ich gießen!',
+  hilfe: 'Ich brauche die Gießkanne.',
   bringtKarten: ['giessen'],
   faehigkeiten: [],
 };

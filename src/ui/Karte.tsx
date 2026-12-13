@@ -1,6 +1,7 @@
 import { istBewegung, istHuepfen, kartenart, type KartenId } from '../core';
 import { KARTEN_NAMEN } from '../content/texte.de';
 import { FARBE, TINTE } from '../render/farben';
+import { MiniMoehre } from '../render/sprites/Garten';
 
 const DREHUNG = { rechts: 0, runter: 90, links: 180, hoch: 270 } as const;
 
@@ -58,21 +59,35 @@ export function KartenSymbol({ id }: { id: KartenId }) {
   if (richtung && istBewegung(id)) {
     inhalt = <path d="M9 24 H37 M27 13 L38 24 L27 35" {...STRICH} />;
   } else if (richtung) {
+    // Ein Pfeil mit Buckel über einen kleinen Busch: hüpfen statt fahren.
+    // Die Spitze zeigt genau in die Richtung, wie beim normalen Pfeil.
     inhalt = (
       <g>
-        <path d="M8 34 Q22 4 38 30" {...STRICH} strokeWidth={5} strokeDasharray="1 8" />
-        <path d="M30 30 L39 32 L41 23" {...STRICH} strokeWidth={5} />
+        <path
+          d="M16 34 Q24 19 32 34 Z"
+          fill="#4E9A5B"
+          stroke={TINTE}
+          strokeWidth={2.5}
+          strokeLinejoin="round"
+        />
+        <path d="M5 32 H10 C13 4 35 4 37 32 H42 M35 25 L42 32 L35 39" {...STRICH} />
       </g>
     );
   } else if (id === 'giessen') {
     inhalt = <Giesskanne />;
   } else if (id === 'aufheben' || id === 'ablegen') {
+    // Eine Möhre und ein Pfeil: hoch in die Zange oder runter zum Hasen.
     const pfeil =
-      id === 'aufheben' ? 'M24 30 V8 M15 17 L24 8 L33 17' : 'M24 8 V30 M15 21 L24 30 L33 21';
+      id === 'aufheben' ? 'M37 40 V11 M30 18 L37 11 L44 18' : 'M37 7 V32 M30 25 L37 32 L44 25';
     inhalt = (
       <g>
-        <path d={pfeil} {...STRICH} />
-        <path d="M10 40 H38" {...STRICH} />
+        <g transform="translate(5 9) scale(1.15)">
+          <MiniMoehre />
+        </g>
+        <path d={pfeil} {...STRICH} strokeWidth={5} />
+        {id === 'ablegen' && (
+          <path d="M27 45 Q37 35 47 45 Z" fill="#B0805A" stroke={TINTE} strokeWidth={2.5} />
+        )}
       </g>
     );
   } else if (id === 'leuchten') {
@@ -85,10 +100,14 @@ export function KartenSymbol({ id }: { id: KartenId }) {
   } else {
     inhalt = <path d="M12 26 a12 12 0 1 0 6 -11 M12 8 v8 h8" {...STRICH} strokeWidth={5} />;
   }
-  const drehung = richtung ? DREHUNG[richtung] : 0;
+  // Nach links wird gespiegelt statt gedreht, damit der Hüpf-Buckel oben bleibt.
+  const lage =
+    richtung === 'links'
+      ? 'matrix(-1 0 0 1 48 0)'
+      : `rotate(${richtung ? DREHUNG[richtung] : 0} 24 24)`;
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true">
-      <g transform={`rotate(${drehung} 24 24)`}>{inhalt}</g>
+      <g transform={lage}>{inhalt}</g>
     </svg>
   );
 }

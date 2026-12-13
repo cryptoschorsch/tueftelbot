@@ -1,0 +1,32 @@
+{
+  "id": "2-2",
+  "titel": "Matschweg",
+  "auftrag": "Bring die Möhre durch den Matsch.",
+  "raster": [". . . m m . .", "R . . m m M .", ". H . m m . .", ". . . m m . ."],
+  "objekte": {
+    "M": { "art": "moehre" },
+    "H": { "art": "hasenbau" }
+  },
+  "ziele": [{ "typ": "alleSatt" }],
+  "ausruestung": { "antrieb": "raeder", "werkzeug": "greifzange" },
+  "teile": ["ketten"],
+  "kartenplaetze": 11,
+  "bonus": 9,
+  "referenzloesung": {
+    "ausruestung": { "antrieb": "ketten", "werkzeug": "greifzange" },
+    "programm": [
+      "rechts",
+      "rechts",
+      "rechts",
+      "rechts",
+      "aufheben",
+      "links",
+      "links",
+      "runter",
+      "ablegen"
+    ]
+  },
+  "erwartung": {
+    "loesbarMit": [{ "antrieb": "ketten" }]
+  }
+}

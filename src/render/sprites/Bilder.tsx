@@ -1,6 +1,6 @@
 import type { BildId } from '../../save/bildercode';
 import { FARBE, KONTUR, KONTUR_DUENN, TINTE } from '../farben';
-import { BluehendeBlume, Pilz } from './Garten';
+import { BluehendeBlume, Moehre, Pilz } from './Garten';
 import { Stern } from './Symbole';
 
 /*
@@ -50,27 +50,6 @@ function Mond() {
     <g>
       <path d="M62 14 A36 36 0 1 0 84 70 A30 30 0 1 1 62 14 Z" fill="#FFE48A" {...KONTUR} />
       <circle cx={44} cy={52} r={3} fill={TINTE} />
-    </g>
-  );
-}
-
-export function Moehre() {
-  return (
-    <g>
-      <path
-        d="M50 30 Q40 14 30 12 M50 30 Q50 12 54 6 M50 30 Q62 14 72 14"
-        stroke="#4FA85A"
-        strokeWidth={6}
-        fill="none"
-        strokeLinecap="round"
-      />
-      <path d="M36 32 Q50 24 64 32 L52 90 Q50 94 48 90 Z" fill="#FF9A3C" {...KONTUR} />
-      <path
-        d="M42 46 H50 M46 60 H54 M46 74 H52"
-        stroke={TINTE}
-        strokeWidth={2.5}
-        strokeLinecap="round"
-      />
     </g>
   );
 }

@@ -11,9 +11,11 @@ import {
   Blume,
   FehlerRahmen,
   GrasKachel,
+  Hasenbau,
   Hecke,
   Kiste,
   Matsch,
+  MoehreImBeet,
   Pilz,
   Stein,
   Tropfen,
@@ -35,13 +37,25 @@ export interface SpielfeldProps {
   beschreibung: string;
 }
 
-function Objekt({ objekt, durstig }: { objekt: ObjektStart; durstig: boolean }) {
+function Objekt({
+  objekt,
+  durstig,
+  hunger,
+}: {
+  objekt: ObjektStart;
+  durstig: boolean;
+  hunger: number;
+}) {
   const aussehen = objekt.aussehen ?? objekt.art;
   switch (aussehen) {
     case 'blume':
       return <Blume durstig={durstig} />;
     case 'pilz':
       return <Pilz />;
+    case 'moehre':
+      return <MoehreImBeet />;
+    case 'hasenbau':
+      return <Hasenbau hunger={hunger} />;
     default:
       return <Kiste />;
   }
@@ -111,7 +125,7 @@ export function Spielfeld({
         if (!z || z.weg) return null;
         return (
           <g key={i} transform={bei(objekt.feld)}>
-            <Objekt objekt={objekt} durstig={durstZeigen && !z.gegossen} />
+            <Objekt objekt={objekt} durstig={durstZeigen && !z.gegossen} hunger={z.hunger} />
           </g>
         );
       })}
@@ -127,7 +141,7 @@ export function Spielfeld({
       >
         <ellipse cx={0} cy={2} rx={34} ry={7} fill={FARBE.tinte} opacity={0.15} />
         <g transform={ROBOTER_INNEN}>
-          <Roboter {...roboter} />
+          <Roboter {...roboter} traegt={zustand.traegt > 0} />
         </g>
       </g>
       {wasser?.felder.map((feld) => (

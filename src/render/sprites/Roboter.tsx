@@ -1,4 +1,5 @@
 import { KONTUR, KONTUR_DUENN, KOERPERFARBEN, METALL, TINTE, type Koerperfarbe } from '../farben';
+import { MiniMoehre } from './Garten';
 
 /*
  * Der Roboter im Bilderbuch-Stil, übertragen aus der Design-Studie in
@@ -24,6 +25,8 @@ export interface RoboterAussehen {
   /** Blickrichtung der Augen, etwa -4 bis 4. */
   blickX?: number;
   blickY?: number;
+  /** Hält eine Möhre in der Greifzange. */
+  traegt?: boolean;
 }
 
 function Rohr({ d, breite = 13 }: { d: string; breite?: number }) {
@@ -91,7 +94,7 @@ export function Antrieb({ art }: { art: AntriebAussehen }) {
   }
 }
 
-function Werkzeugspitze({ art }: { art: WerkzeugAussehen }) {
+export function Werkzeugspitze({ art }: { art: WerkzeugAussehen }) {
   switch (art) {
     case 'greifzange':
       return (
@@ -153,10 +156,15 @@ function Werkzeugspitze({ art }: { art: WerkzeugAussehen }) {
   }
 }
 
-export function Werkzeug({ art }: { art: WerkzeugAussehen }) {
+export function Werkzeug({ art, traegt = false }: { art: WerkzeugAussehen; traegt?: boolean }) {
   return (
     <g>
       <Rohr d="M140 112 Q160 116 164 136" />
+      {traegt && (
+        <g transform="translate(146 136) scale(1.9)">
+          <MiniMoehre />
+        </g>
+      )}
       <Werkzeugspitze art={art} />
     </g>
   );
@@ -315,6 +323,7 @@ export function Roboter({
   laune = 'froh',
   blickX = 0,
   blickY = 0,
+  traegt = false,
 }: RoboterAussehen) {
   const koerper = KOERPERFARBEN[farbe];
   return (
@@ -336,7 +345,7 @@ export function Roboter({
         {...KONTUR_DUENN}
       />
       <circle cx={100} cy={125} r={7} fill="#FFCB47" {...KONTUR_DUENN} />
-      <Werkzeug art={werkzeug} />
+      <Werkzeug art={werkzeug} traegt={traegt} />
       {kopf === 'farbauge' ? <Farbauge /> : <Antenne />}
       <circle cx={47} cy={60} r={8} fill={METALL} {...KONTUR_DUENN} />
       <circle cx={153} cy={60} r={8} fill={METALL} {...KONTUR_DUENN} />

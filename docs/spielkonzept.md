@@ -106,29 +106,31 @@ umfasst Welt 1 und 2 sowie drei Level aus Welt 3 als Ausblick auf Schleifen.
 | 4 Feenteich        | Bunte Seerosen zeigen, wo es sicher langgeht.                 | Wenn … dann                | Sensoren: sehen, entscheiden, handeln   | Farbauge                                         | Wenn rot / blau / gelb         |
 | 5 Drachenschloss   | Ein verschlafener Drache bewacht das Tor.                     | Eigene Befehle             | Alle Teile arbeiten zusammen            | Magnet, zweiter Werkzeugplatz                    | Zauberspruch                   |
 
-## Die ersten 15 Level
+## Die ersten Level
 
 Kürzel: Pfeile sind Bewegungskarten, ⤳→ usw. sind Hüpf-Pfeile, G = Gießen, A = Aufheben,
 L = Ablegen, W3(…) = Wiederhole 3×. Die genauen Karten, Lösungen und Bonus-Grenzen legt der
 Level-Prüfer fest. Aktionen wirken aufs Nachbarfeld.
 
-| Level | Name            | Spieltext                       | Neu dabei                            | Lösungsidee                          | Etappe |
-| ----- | --------------- | ------------------------------- | ------------------------------------ | ------------------------------------ | ------ |
-| 1-1   | Hallo, Roboter! | „Fahr zur Blume.“               | Pfeilkarte, Los-Knopf                | → → (bis vor die Blume)              | 1      |
-| 1-2   | Um die Ecke     | „Fahr zum Pilz.“                | Zwei Richtungen                      | → → ↓                                | 1      |
-| 1-3   | Steine im Weg   | „Fahr um die Steine.“           | Umweg planen                         | ↓ → → → ↑                            | 1      |
-| 1-4   | Durstige Blume  | „Gieß die Blume.“               | Gießkanne, Karte Gießen              | → → G                                | 1      |
-| 1-5   | Drei Blumen     | „Gieß alle Blumen.“             | Mehrere Ziele                        | → G → → G ↓ G                        | 1      |
-| 1-6   | Mira hilft      | „Hier stimmt was nicht.“        | Fertiges Programm reparieren         | eine Karte tauschen                  | 4      |
-| 2-1   | Die Werkstatt   | „Bring die Möhre zum Hasen.“    | Werkstatt, Greifzange                | → A → → L                            | 2      |
-| 2-2   | Matschweg       | „Der Weg ist matschig.“         | Ketten statt Räder                   | Teil tauschen, dann Weg durch Matsch | 2      |
-| 2-3   | Die Hecke       | „Spring über die Hecke.“        | Sprungfedern, Hüpf-Pfeile            | → ⤳→ G                               | 2      |
-| 2-4   | Der Teich       | „Flieg über den Teich.“         | Libellenflügel                       | → → → G                              | 2      |
-| 2-5   | Welches Teil?   | „Bau den Roboter richtig.“      | Teil selbst wählen, mehrere Lösungen | Flügel oder Federn                   | 2      |
-| 2-6   | Großer Erntetag | „Bring beide Möhren zum Hasen.“ | Langes Programm, zerlegen            | etwa 12 Karten                       | 2      |
-| 3-1   | Immer geradeaus | „Fahr zur Laterne.“             | Wiederhole, nur 3 Kartenplätze       | W3(→ →)                              | 4      |
-| 3-2   | Die Treppe      | „Klettere zum Glühwürmchen.“    | Muster erkennen                      | W3(→ ↑)                              | 4      |
-| 3-3   | Laternenweg     | „Mach alle Laternen an.“        | Laterne, Leuchten in der Schleife    | W4(→ Leuchten)                       | 4      |
+| Level | Name                        | Spieltext                               | Neu dabei                           | Lösungsidee                             | Etappe |
+| ----- | --------------------------- | --------------------------------------- | ----------------------------------- | --------------------------------------- | ------ |
+| 1-1   | Hallo, Roboter!             | „Fahr zur Blume.“                       | Pfeilkarte, Los-Knopf               | → → (bis vor die Blume)                 | 1      |
+| 1-2   | Um die Ecke                 | „Fahr zum Pilz.“                        | Zwei Richtungen                     | → → ↓                                   | 1      |
+| 1-3   | Steine im Weg               | „Fahr um die Steine.“                   | Umweg planen                        | ↓ → → → ↑                               | 1      |
+| 1-4   | Durstige Blume              | „Gieß die Blume.“                       | Gießkanne, Karte Gießen             | → → G                                   | 1      |
+| 1-5   | Drei Blumen                 | „Gieß alle Blumen.“                     | Mehrere Ziele                       | → G → → G ↓ G                           | 1      |
+| 1-6   | Mira hilft                  | „Hier stimmt was nicht.“                | Fertiges Programm reparieren        | eine Karte tauschen                     | 4      |
+| 2-1   | Die Werkstatt               | „Bring die Möhre zum Hasen.“            | Werkstatt, Greifzange, Name         | Zange anbauen, dann ↓ → → A → → → L (8) | 2      |
+| 2-2   | Matschweg                   | „Bring die Möhre durch den Matsch.“     | Ketten statt Räder                  | hin durch den Matsch und zurück (9)     | 2      |
+| 2-3   | Die Hecke                   | „Spring über die Hecken.“               | Sprungfedern, Hüpf-Pfeile           | → ⤳→ G ⤳↓ → ⤳→ G (7)                    | 2      |
+| 2-4   | Der Teich                   | „Flieg zur Möhre. Bring sie zum Hasen.“ | Flügel, Möhre auf einer Insel       | 9 Karten                                | 2      |
+| 2-5   | Welches Teil?               | „Gieß die zwei Blumen.“                 | Teil selbst wählen, beide gehen     | Federn 6 Karten, Flügel 9               | 2      |
+| 2-6   | Großer Erntetag             | „Bring beide Möhren zum Hasen.“         | Zwei Teile tauschen, Hase will zwei | 10 Karten                               | 2      |
+| 2-7   | Matsch oder Hecke? (Knobel) | „Gieß die zwei Blumen.“                 | Welcher Antrieb ist kürzer?         | Federn 8 Karten, Ketten 12              | 2      |
+| 2-8   | Alles zusammen (Knobel)     | „Bring beide Möhren zum Hasen.“         | Alle drei Steckplätze               | Federn, Zange, Flügel: 10               | 2      |
+| 3-1   | Immer geradeaus             | „Fahr zur Laterne.“                     | Wiederhole, nur 3 Kartenplätze      | W3(→ →)                                 | 4      |
+| 3-2   | Die Treppe                  | „Klettere zum Glühwürmchen.“            | Muster erkennen                     | W3(→ ↑)                                 | 4      |
+| 3-3   | Laternenweg                 | „Mach alle Laternen an.“                | Laterne, Leuchten in der Schleife   | W4(→ Leuchten)                          | 4      |
 
 ## Der Roboter-Baukasten
 
@@ -230,7 +232,7 @@ Ein Abend sind etwa zwei Stunden mit Claude Code.
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | 0 Fundament                         | Projekt, Tests, CI, Startseite, Geräte-Check, Architektur                                               | Startseite läuft, `npm run check` grün, docs/architektur.md freigegeben | –                                                                           |
 | 1 Erster spielbarer Kern            | Kern, Interpreter, Level-Bildschirm, Level 1-1 bis 1-5, Vorlesen und Grundgeräusche                     | Level 1-1 bis 1-5 auf dem Tablet spielbar, jedes Level mit grünem Test  | Versteht sie ohne Erklärung, dass sie erst Karten legt und dann startet?    |
-| 2 Werkstatt und Teile               | Teile-System, Werkstatt, Namensgebung, Level 2-1 bis 2-6                                                | Ein neues Teil braucht nur eine Datei plus Listeneintrag                | Geht sie von selbst in die Werkstatt, wenn der Roboter sagt, was ihm fehlt? |
+| 2 Werkstatt und Teile               | Teile-System, Werkstatt, Namensgebung, Level 2-1 bis 2-6 und 2 Knobel-Level                             | Ein neues Teil braucht nur eine Datei plus Listeneintrag                | Geht sie von selbst in die Werkstatt, wenn der Roboter sagt, was ihm fehlt? |
 | 3 Klang und Stimme                  | Synthesizer, Sequencer, Musik je Welt, Vorlese-Warteschlange                                            | Keine Audiodatei im Repo, Musik läuft zehn Minuten ohne Knacken         | Welche Geräusche mag sie, welche nerven?                                    |
 | 4 Weltkarte, Belohnungen, Schleifen | Weltkarte, Sterne, Zahnräder, Kostüme, Mira, Wiederhole, Löser für Schleifen, Level 1-6 und 3-1 bis 3-3 | 15 Level geprüft, Fortschritt bleibt nach Neuladen                      | Merkt sie, dass Wiederhole Arbeit spart?                                    |
 | 5 Feinschliff                       | Elternbereich, Profile, Einstellungen, Leistung, Offline-Frage für Amazon Kids                          | Läuft stabil im Kids-Profil auf dem Fire                                | –                                                                           |

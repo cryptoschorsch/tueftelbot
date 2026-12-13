@@ -1,10 +1,14 @@
 import {
   ALLE_KARTEN,
+  alleAusruestungen,
   baueLevel,
   faehigkeitenAus,
+  gleicheAusruestung,
   leseRaster,
   LevelFehler,
   programmAus,
+  werkstattAngebot,
+  type Angebot,
   type Ausruestung,
   type GeladenesLevel,
   type KartenId,
@@ -28,7 +32,9 @@ export interface SpielLevel {
   readonly bonus: number;
   readonly referenzloesung: { readonly ausruestung: Ausruestung; readonly programm: Knoten[] };
   readonly startprogramm?: Knoten[];
+  /** Teile, die die Werkstatt in diesem Level anbietet. Ohne Angabe ist sie zu. */
   readonly teile?: readonly string[];
+  readonly knobel: boolean;
   readonly datei: LevelDatei;
 }
 
@@ -58,6 +64,10 @@ export function ladeLevel(roh: unknown, weltNummer: number, quelle = 'Level'): S
     const ref = Array.isArray(d.referenzloesung)
       ? { ausruestung: d.ausruestung, programm: d.referenzloesung }
       : d.referenzloesung;
+    const baubar = alleAusruestungen(d.ausruestung, d.teile ?? [], TEIL_KATALOG);
+    if (!baubar.some((a) => gleicheAusruestung(a, ref.ausruestung))) {
+      throw new LevelFehler('Die Ausrüstung der Referenzlösung kann man nicht bauen.');
+    }
     if (d.bonus > d.kartenplaetze) {
       throw new LevelFehler(
         `bonus (${d.bonus}) ist größer als kartenplaetze (${d.kartenplaetze}).`,
@@ -76,6 +86,7 @@ export function ladeLevel(roh: unknown, weltNummer: number, quelle = 'Level'): S
       referenzloesung: { ausruestung: ref.ausruestung, programm: programmAus(ref.programm) },
       ...(d.startprogramm ? { startprogramm: programmAus(d.startprogramm) } : {}),
       ...(d.teile ? { teile: d.teile } : {}),
+      knobel: d.knobel ?? false,
       datei: d,
     };
   } catch (e) {
@@ -93,6 +104,16 @@ export function palette(level: SpielLevel, faehigkeiten: Roboterfaehigkeiten): K
 
 export function faehigkeitenFuer(ausruestung: Ausruestung): Roboterfaehigkeiten {
   return faehigkeitenAus(ausruestung, TEIL_KATALOG);
+}
+
+/** Alle Ausrüstungen, die man in diesem Level bauen kann. Die Startausrüstung zuerst. */
+export function ausruestungenFuer(level: SpielLevel): Ausruestung[] {
+  return alleAusruestungen(level.ausruestung, level.teile ?? [], TEIL_KATALOG);
+}
+
+/** Was die Werkstatt in diesem Level anbietet. Leer, wenn sie zu ist. */
+export function angebotFuer(level: SpielLevel): Angebot[] {
+  return werkstattAngebot(level.ausruestung, level.teile ?? [], TEIL_KATALOG);
 }
 
 /** Baut die Welten aus Welt-Manifesten und Level-Dateien. Dateinamen müssen zur Id passen. */
