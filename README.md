@@ -91,3 +91,8 @@ npm run icons      # schreibt favicon.ico, apple-touch-icon.png und public/icons
 Eine JSON-Datei in `src/content/welten/<welt>/`, Eintrag in deren `welt.json`, fertig.
 Der Test prüft Format, Lösbarkeit, Referenzlösung, Bonus-Grenze und Satzlänge der Texte.
 Danach `npm run vertonen`, damit Titel und Auftrag vorgelesen werden können.
+
+```sh
+npm run level             # kürzeste Lösung je Level und Ausrüstung
+npm run level -- 2-5      # nur ein Level
+```

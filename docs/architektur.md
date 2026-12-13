@@ -321,9 +321,13 @@ Level, je Level eine Datei `<id>.json`. Ein Test prüft, dass `id` und Dateiname
 - `referenzloesung`: ein Programm, das das Level schafft. Schleifen als
   `{ "wiederhole": 3, "inhalt": ["rechts", "rechts"] }`. In Werkstatt-Leveln als
   `{ "ausruestung": { … }, "programm": [ … ] }`.
-- `erwartung` (optional, ab Welt 2): was der Prüfer zusätzlich sicherstellen soll, z. B.
+- `erwartung` (ab Welt 2): was der Prüfer zusätzlich sicherstellen soll, z. B.
   `{ "loesbarMit": [{ "antrieb": "ketten" }] }` (2-2 geht nur mit Ketten) oder
   `{ "brauchtSchleife": true }` (3-x geht ohne Wiederhole nicht in die Kartenplätze).
+  Werkstatt-Level brauchen `loesbarMit`: Genau die Ausrüstungen, die zu einem der Muster passen,
+  dürfen in die Leiste passen. So fällt auf, wenn ein Level aus Versehen ohne Werkstatt geht.
+- `knobel` (optional): freiwilliges Knobel-Level am Ende einer Welt. Es wartet auf das Level
+  davor, hält aber den Weg in die nächste Welt nicht auf.
 - `startprogramm` (optional, ab 1-6): vorgelegte Karten zum Reparieren.
 
 Zod prüft jede Datei. `ladeLevel()` baut daraus Welt, Objektliste, Startzustand und Ziele und
@@ -346,6 +350,10 @@ Er beantwortet: Ist das Level lösbar? Mit wie wenigen Karten? Mit welcher Ausr�
    Millisekundenbereich. Eine Rechengrenze sorgt für eine klare Fehlermeldung statt Hängen.
 4. **Ergebnis:** lösbar ja/nein, kürzeste Kartenzahl, eine Musterlösung, Ausrüstungen, mit denen
    es geht; dazu Warnungen (z. B. Lösung hängt an der Nachbar-Reihenfolge).
+
+Umgesetzt in `src/content/levelpruefer.ts` (Ausrüstungen aus `alleAusruestungen` im Kern).
+`npm run level` zeigt für jedes Level und jede Ausrüstung die kürzeste Lösung, praktisch beim
+Bauen neuer Level (`npm run level -- 2-3` für ein einzelnes).
 
 Die Level-Tests laufen in `npm run check`, in der GitHub Action und vor jedem Vercel-Build
 (`npm run build` startet sie zuerst). Ein unlösbares Level verhindert also jede Veröffentlichung.
@@ -419,7 +427,7 @@ interface Spielstand {
 - Lokal und in Playwright ersetzt ein Speicher im Arbeitsspeicher die Datenbank (Vite-Plugin in
   `vite.config.ts`).
 - **Migration von Anfang an:** `migriere(roh)` hebt jeden alten Stand Schritt für Schritt auf die
-  aktuelle Version (Zahnräder, Kostüme, Teile kommen in Etappe 2 und 4 dazu).
+  aktuelle Version (Zahnräder und Kostüme kommen in Etappe 4 dazu).
 - **Nie Fortschritt verlieren:** Lässt sich ein Stand nicht lesen, wird der Rohtext unter einem
   Sicherungsschlüssel aufbewahrt, bevor ein frischer Stand beginnt.
 
@@ -435,3 +443,21 @@ interface Spielstand {
    Programmleiste, Los/Schritt/Neustart, Tempo), Geschafft-Anzeige mit Sternen, Fortschritt.
 5. Klang: Tippen, Schritt, Boing, Gießen, Geschafft; Auftrag automatisch vorlesen.
 6. Prüfung: Playwright spielt jedes Level mit seiner Referenzlösung durch und macht Screenshots.
+
+## Etappe 2 im Überblick
+
+1. Kern: `werkstattAngebot` (je Steckplatz Startteil und Level-Teile), `alleAusruestungen`,
+   `tausche`, `passtZu`. Die Regeln für Matsch, Hecke, Wasser, Hüpfen, Aufheben und Ablegen gab es
+   schon; neue Teile brauchten keine Änderung am Kern.
+2. Inhalte: Teile Ketten, Sprungfedern, Greifzange und Flügel (je eine Datei). Jedes Teil hat
+   einen Spruch beim Anbauen und einen Hilfe-Satz, wenn es fehlt. `hilfreichesTeil()` sucht nach
+   einem Stopp das passende Teil aus der Werkstatt des Levels. Welt 2 „Gemüsebeet“ mit 2-1 bis
+   2-6 und den Knobel-Leveln 2-7 und 2-8. Zwölf Roboter-Namen mit „Hurra, ich heiße …“.
+3. Darstellung: Möhre, Hasenbau mit Hunger-Blase, Möhre in der Greifzange, neue Kartenbilder
+   für Hüpfen (Pfeil mit Buckel über einen Busch) sowie Aufheben und Ablegen (Möhre mit Pfeil).
+4. Oberfläche: Werkstatt-Fenster aus dem Level heraus. Der Knopf ruft, wenn dem Roboter ein
+   Werkzeug für die Aufgabe fehlt oder er nach einem Stopp ein Teil vorschlägt. Beim ersten Besuch
+   sucht das Kind einen Namen aus. Die Level-Auswahl blättert zwischen den Welten, Level schalten
+   über Weltgrenzen frei, Knobel-Level sind lila.
+5. Prüfung: Playwright spielt Welt 2 mit Werkstatt durch und prüft Hinweise, Hüpf-Karten, die
+   lange Leiste (bis 12 Karten in einer Reihe auf dem Fire) und Knopfgrößen.

@@ -61,7 +61,8 @@ Ursprünglicher Plan mit Design-Studien: docs/umsetzungsplan.html.
 - Nach jeder Änderung: `npm run check` (Typecheck, Lint, Format, Unit-Tests) muss grün sein.
 - Bei Änderungen an der Oberfläche: `npm run test:e2e` laufen lassen und die Screenshots in
   `screenshots/` ansehen (fire-hd-10, tablet-1024, laptop-1440) und selbst kritisch prüfen.
-- Jedes Level hat eine Referenzlösung und wird vom Löser geprüft.
+- Jedes Level hat eine Referenzlösung und wird vom Löser geprüft. Beim Bauen hilft
+  `npm run level` (kürzeste Lösung je Ausrüstung).
 - Spieltexte prüft `tests/content/lesetexte.test.ts` (höchstens 8 Wörter pro Satz).
 - Unit-Tests heißen `*.test.ts`, Playwright-Tests `*.spec.ts` (in tests/e2e).
 - Kleine Commits, deutsche Commit-Nachrichten.
